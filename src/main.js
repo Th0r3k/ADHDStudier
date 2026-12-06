@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, Notification } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const fs = require("fs");
 const path = require("path");
 
@@ -33,5 +34,14 @@ ipcMain.on("attention", (_e, title) => {
   if (Notification.isSupported()) new Notification({ title: "Estudio en pasos", body: String(title) }).show();
 });
 
-app.whenReady().then(createWindow);
+function buscarActualizacion() {
+  try { autoUpdater.checkForUpdatesAndNotify().catch(() => {}); } catch {}
+}
+app.whenReady().then(() => {
+  createWindow();
+  if (app.isPackaged) { // solo en la app instalada: se actualiza sola al cerrarla
+    buscarActualizacion();
+    setInterval(buscarActualizacion, 4 * 60 * 60 * 1000);
+  }
+});
 app.on("window-all-closed", () => app.quit());
