@@ -27,5 +27,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete instalador -y --cleanup-tag || true
-          gh release create instalador dist/*.exe dist/latest.yml dist/*.blockmap --title "Estudio en pasos (instalador)" --notes "Descarga el archivo .exe y haz doble clic."
+          gh release create v0.1.${{ github.run_number }} --latest dist/*.exe dist/latest.yml dist/*.blockmap --title "Estudio en pasos (instalador)" --notes "Descarga el archivo .exe y haz doble clic."
