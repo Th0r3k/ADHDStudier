@@ -68,6 +68,16 @@ svg.ring{width:230px;height:230px}
 .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .addp{margin-top:10px;background:#fff;border:1px dashed var(--acc);border-radius:12px;padding:8px 12px}
 .addp summary{cursor:pointer;color:var(--acc);font-weight:600}
+#intro{position:fixed;inset:0;background:linear-gradient(160deg,#3b6ef5,#7a4df0);z-index:48;display:none;overflow:auto;padding:20px}
+#intro.show{display:block}
+#intro .box{max-width:620px;margin:0 auto;background:#fff;border-radius:24px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#intro h1{margin:0 0 6px;font-size:28px}
+#intro .big-msg{font-size:19px;margin:0 0 16px}
+#intro .pick{background:#eef4ff;border-radius:16px;padding:16px;margin:12px 0;text-align:center}
+#intro .pick b{font-size:21px;display:block;margin:4px 0}
+#intro .chk{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:16px;cursor:pointer}
+#intro .chk input{width:22px;height:22px}
+#intro .tip{background:#fff7e0;border:1px solid #f3dc9a;border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:26px}
 .rem{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 </style>
@@ -102,6 +112,7 @@ svg.ring{width:230px;height:230px}
     </div>
     <div class="row" style="margin-top:8px">
       <button class="b g grow" id="rand">🎲 Elige un tema al azar</button>
+      <button class="b g grow" id="cheer">✨ Ventana de ánimo</button>
       <button class="b g grow" id="done" style="display:none">✔ Terminé esta parte</button>
       <button class="b g grow" id="stop" style="display:none">⏹ Parar</button>
     </div>
@@ -178,6 +189,7 @@ svg.ring{width:230px;height:230px}
       <label>Alarma fuerte al terminar descanso</label><input type="checkbox" data-k="abreak">
       <label>Pregunta «¿sigues con ello?» cada (No = nunca)</label><span data-sk="checkin" data-min="0" data-max="60" data-step="5" data-suf="min"></span>
       <label>Sonido activado</label><input type="checkbox" data-k="sound">
+      <label>Mostrar la ventana de ánimo al abrir la app</label><input type="checkbox" data-k="intro">
     </div>
     <div class="row" style="margin-top:12px"><button class="b g" id="testAlarm">🔊 Probar alarma</button></div>
   </div>
@@ -196,6 +208,7 @@ svg.ring{width:230px;height:230px}
   <div id="updS" class="tag" style="margin-bottom:12px"></div>
   <div class="row" id="updB" style="justify-content:center"></div></div>
 <div id="dlg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:430px;width:100%;text-align:center;margin:0"><h2 id="dlgT"></h2><p id="dlgS" class="sub"></p><div class="row" style="justify-content:center"><button class="b g" id="dlgNo">Cancelar</button><button class="b r" id="dlgYes">Borrar</button></div></div></div>
+<div id="intro"><div class="box" id="introBox"></div></div>
 <div id="alarm"><h1 id="almT">⏰</h1><div id="almB" class="row" style="justify-content:center"></div></div>
 <div class="toast" id="toast"></div>
 <div class="pop" id="pop"></div>
@@ -204,7 +217,7 @@ svg.ring{width:230px;height:230px}
 const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
 const defRewards=()=>[{id:uid(),xp:100,t:"Un capítulo de una serie"},{id:uid(),xp:300,t:"Salir a dar una vuelta"},{id:uid(),xp:600,t:"Pedir tu comida favorita"}];
-const defSet={focus:25,short:5,long:15,every:4,w5:true,w1:true,aend:true,abreak:true,checkin:10,sound:true};
+const defSet={intro:true,focus:25,short:5,long:15,every:4,w5:true,w1:true,aend:true,abreak:true,checkin:10,sound:true};
 const demo=()=>({xp:0,streak:1,done:0,mins:0,sessions:0,park:[],rems:[],
  subjects:[{id:uid(),n:"Historia",topics:[{id:uid(),n:"Tema 3: La Edad Media",open:true,parts:[
   {id:uid(),n:"Leer apartado 1",m:20,sp:0,d:false},{id:uid(),n:"Leer apartado 2",m:20,sp:0,d:false},{id:uid(),n:"Hacer esquema",m:25,sp:0,d:false},{id:uid(),n:"Resumir en 3 frases",m:10,sp:0,d:false}]}]},
@@ -220,6 +233,32 @@ const allParts=()=>S.subjects.flatMap(s=>s.topics.flatMap(t=>t.parts.map(p=>({s,
 const find=id=>allParts().find(x=>x.p.id===id);
 const badges=[{t:"🌱 Primera parte",ok:()=>S.done>=1},{t:"🏅 5 partes hechas",ok:()=>S.done>=5},{t:"⏱️ 1 hora de foco",ok:()=>S.mins>=60},{t:"🔁 4 sesiones",ok:()=>S.sessions>=4},{t:"🚀 Nivel 3",ok:()=>lvl()>=3}];
 
+/* ---------- ventana de ánimo ---------- */
+const ANIMOS=["¡Tú puedes con esto! Cada minuto de hoy es un ladrillo de tu futuro.","Empezar es lo más difícil, y ya estás aquí. ¡Eso ya es un triunfo!","No tienes que hacerlo perfecto, solo tienes que empezar. El resto viene solo.","Tu cerebro funciona a tu manera, y tu manera es poderosa. Vamos paso a paso.","Un trocito pequeño ahora vale más que un montón de planes para luego.","¡Hoy vas a sentirte genial cuando termines esta parte!","Estudiar en tandas cortas es el truco de los que aprenden más con menos esfuerzo.","Cada parte que marcas es una victoria. ¡Vamos a por la primera!","No estás empezando de cero: estás continuando. ¡Ánimo, campeona o campeón!","Lo difícil es sentarse. Siéntate y el temporizador hace el resto.","Estás construyendo un hábito, y eso se nota más con constancia que con prisa.","Respira hondo. Un paso pequeño, bien hecho, y luego otro."];
+const HIGIENE=[["📵","Móvil en silencio y fuera de tu vista"],["💧","Un vaso de agua a mano"],["💡","Buena luz, sin reflejos en la pantalla ni el papel"],["🪑","Espalda apoyada y pies en el suelo"],["🧹","En la mesa solo lo que necesitas hoy"],["🚻","Ve al baño y estira un minuto antes de empezar"]];
+const EXTRA=["Empieza por la parte más fácil: coger carrerilla ayuda mucho.","Dormir bien fija lo estudiado: mejor acostarse pronto que estudiar de madrugada.","Si te distraes, apunta la idea en el aparcamiento y vuelve. No pasa nada.","Los descansos no son perder el tiempo: levántate, bebe agua y mueve el cuerpo.","Estudiar la misma cosa en tandas de 25 min rinde más que 2 horas seguidas.","Di en voz alta qué vas a hacer en esta sesión: «Ahora voy a…». Te enfoca.","Una ventana abierta o aire fresco te ayudan a mantener la atención.","Si algo te bloquea, pásalo a una parte más pequeña y empieza por ahí."];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const pendingTopics=()=>S.subjects.flatMap(s=>s.topics.filter(t=>t.parts.some(p=>!p.d)).map(t=>({s,t,p:t.parts.find(p=>!p.d)})));
+let M=null;
+function intro(reroll){
+  if(A&&!reroll){toast("Termina o para lo que estás haciendo antes");return}
+  const c=pendingTopics(),hr=new Date().getHours(),hi=hr<6?"¡Buenas noches!":hr<13?"¡Buenos días!":hr<21?"¡Buenas tardes!":"¡Buenas noches!";
+  if(!reroll||!M){M={msg:rnd(ANIMOS),tip:rnd(EXTRA),pick:null}}
+  if(c.length){const otros=c.filter(x=>!M.pick||x.t.id!==M.pick.t.id);M.pick=rnd(otros.length?otros:c)}else M.pick=null;
+  const k=M.pick,box=$("#introBox");
+  box.innerHTML=`<h1>${hi} 🌟</h1><p class="big-msg">${esc(M.msg)}</p>`+
+  (k?`<div class="pick"><span class="tag">Hoy te toca</span><b>${esc(k.s.n)} · ${esc(k.t.n)}</b><span>Primero: <b style="display:inline;font-size:17px">${esc(k.p.n)}</b> (${fmtM(Math.min(k.p.m,S.set.focus))})</span><div class="row" style="justify-content:center;margin-top:10px"><button class="b g" id="iReroll">🎲 Otro tema</button></div></div>`
+   :`<div class="pick"><b>Aún no tienes temas pendientes</b><span class="tag">Añade tu primer tema y vuelve aquí.</span><div class="row" style="justify-content:center;margin-top:10px"><button class="b" id="iAdd">📚 Ir a Temas</button></div></div>`)+
+  `<h3 style="margin:14px 0 4px">Prepara tu sitio (1 minuto)</h3>`+HIGIENE.map(([e,t],i)=>`<label class="chk"><input type="checkbox" data-hg="${i}"> <span>${e} ${t}</span></label>`).join("")+
+  `<div class="tip">💡 <b>Consejo:</b> ${esc(M.tip)}</div>`+
+  `<div class="row"><button class="b g" id="iNo">Ahora no</button>${k?`<button class="b ok grow" id="iGo" style="font-size:20px;padding:14px">🚀 ¡A estudiar!</button>`:""}</div>`;
+  $("#intro").classList.add("show");
+  const close=()=>$("#intro").classList.remove("show");
+  $("#iNo").onclick=close;
+  if($("#iReroll"))$("#iReroll").onclick=()=>intro(true);
+  if($("#iAdd"))$("#iAdd").onclick=()=>{close();go("temas")};
+  if($("#iGo"))$("#iGo").onclick=()=>{const pid=M.pick.p.id;close();if(A){return}startPart(pid)}}
+$("#cheer").onclick=()=>intro();
 /* ---------- confirmaciones ---------- */
 function ask(titulo,sub,si,fn){const d=$("#dlg");$("#dlgT").textContent=titulo;$("#dlgS").textContent=sub||"";$("#dlgYes").textContent=si||"Sí, borrar";d.style.display="flex";$("#dlgNo").focus();
   const close=()=>{d.style.display="none";document.removeEventListener("keydown",esc)};const esc=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",esc);
@@ -417,6 +456,7 @@ if(API&&API.onUpdate)API.onUpdate(s=>{
   else if(s.tipo==="instalando"){$("#updT").textContent="✅ Instalando y reiniciando…";$("#updS").textContent="La app se abrirá sola."}
   else{$("#updT").textContent="No se pudo actualizar";$("#updS").textContent="Se volverá a intentar en un rato.";btn("Vale",()=>{box.style.display="none"},"g")}});
 head();ui();temas();rr();pk();rq();
+if(S.set.intro&&pendingTopics().length)setTimeout(()=>{if(!A)intro()},700);
 </script>
 </body>
 </html>

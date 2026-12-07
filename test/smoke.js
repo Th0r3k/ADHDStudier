@@ -17,9 +17,12 @@ setTimeout(()=>{
  const sid=q("[data-addt]").dataset.addt;q(`[data-nt="${sid}"]`).value="Tema nuevo";q(`[data-addt="${sid}"]`).click();
  const nt=qa("[data-tn]").find(i=>i.value==="Tema nuevo");const ntid=nt.dataset.tn;
  const nparts=qa(`[data-det="${ntid}"]`)[0].closest(".topic").querySelectorAll("[data-pn]").length;console.log("parts in new topic:",nparts);if(nparts!==9)errs.push("plantilla");
+ console.log("intro auto:",q("#intro").classList.contains("show"));if(!q("#intro").classList.contains("show"))errs.push("intro no se abre");
+ const pickTxt=q("#intro .pick b").textContent;q("#iReroll").click();console.log("reroll:",pickTxt,"->",q("#intro .pick b").textContent);
+ q("#iGo").click();console.log("lanzó foco:",q("#curTask").textContent,"| cerrado:",!q("#intro").classList.contains("show"));if(q("#intro").classList.contains("show")||q("#curTask").textContent.startsWith("Elige"))errs.push("iGo");
  // borrar todo -> random oculto
  const n0=qa("[data-delsubj]").length;q("[data-delsubj]").click();
  console.log("dialog visible:",q("#dlg").style.display==="flex","still there:",qa("[data-delsubj]").length===n0);if(q("#dlg").style.display!=="flex"||qa("[data-delsubj]").length!==n0)errs.push("confirm1");
  q("#dlgNo").click();if(qa("[data-delsubj]").length!==n0)errs.push("cancel borra");
  while(qa("[data-delsubj]").length){q("[data-delsubj]").click();q("#dlgYes").click()}console.log("rand visible after delete all:",q("#rand").style.display!=="none");
- console.log("errors:",errs);process.exit(errs.length||q("#rand").style.display!=="none"?1:0)},300);
+ console.log("errors:",errs);process.exit(errs.length||q("#rand").style.display!=="none"?1:0)},900);
