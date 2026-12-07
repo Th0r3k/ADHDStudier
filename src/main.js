@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Notification } = require("electron");
+const { app, BrowserWindow, ipcMain, Notification, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const fs = require("fs");
 const path = require("path");
@@ -19,12 +19,69 @@ function createWindow() {
   win.loadFile(path.join(__dirname, "index.html"));
 }
 
+// --- Datos y copias de seguridad -------------------------------------------------
+// Cada vez que cambian los datos se guarda en backups/ el estado ANTERIOR. Se conservan las
+// últimas 100 copias y una copia por día durante 30 días.
+const dirCopias = () => path.join(app.getPath("userData"), "backups");
+const OK_NOMBRE = /^(datos|diario)-[0-9-]+\.json$/;
+const pad = (n, l = 2) => String(n).padStart(l, "0");
+function valido(txt) { try { const o = JSON.parse(txt); return o && typeof o === "object" && Array.isArray(o.subjects); } catch { return false; } }
+
+function respaldar(anterior) {
+  try {
+    fs.mkdirSync(dirCopias(), { recursive: true });
+    const d = new Date(), dia = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+    const hora = `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${pad(d.getMilliseconds(), 3)}`;
+    fs.writeFileSync(path.join(dirCopias(), `datos-${dia}-${hora}.json`), anterior);
+    const diario = path.join(dirCopias(), `diario-${dia}.json`);
+    if (!fs.existsSync(diario)) fs.writeFileSync(diario, anterior);
+    const lista = fs.readdirSync(dirCopias());
+    const datos = lista.filter((n) => n.startsWith("datos-")).sort();
+    while (datos.length > 100) fs.unlinkSync(path.join(dirCopias(), datos.shift()));
+    lista.filter((n) => n.startsWith("diario-")).sort().slice(0, -30).forEach((n) => fs.unlinkSync(path.join(dirCopias(), n)));
+  } catch (err) { console.error("backup", err); }
+}
+function copiasOrdenadas() {
+  try {
+    return fs.readdirSync(dirCopias()).filter((n) => OK_NOMBRE.test(n))
+      .map((n) => ({ name: n, ms: fs.statSync(path.join(dirCopias(), n)).mtimeMs, kind: n.startsWith("diario-") ? "diario" : "cambio" }))
+      .sort((a, b) => b.ms - a.ms);
+  } catch { return []; }
+}
+
 ipcMain.on("load", (e) => {
-  try { e.returnValue = fs.readFileSync(file(), "utf8"); } catch { e.returnValue = null; }
+  let txt = null;
+  try { txt = fs.readFileSync(file(), "utf8"); } catch {}
+  if (txt && !valido(txt)) txt = null; // archivo dañado: se recupera la última copia buena
+  if (!txt && fs.existsSync(file())) {
+    for (const c of copiasOrdenadas()) {
+      try { const t = fs.readFileSync(path.join(dirCopias(), c.name), "utf8"); if (valido(t)) { txt = t; break; } } catch {}
+    }
+  }
+  e.returnValue = txt;
 });
 ipcMain.on("save", (_e, json) => {
-  try { fs.writeFileSync(file() + ".tmp", json); fs.renameSync(file() + ".tmp", file()); } catch (err) { console.error(err); }
+  try {
+    if (!valido(json)) return; // nunca se sobrescribe un archivo bueno con datos raros
+    let anterior = null;
+    try { anterior = fs.readFileSync(file(), "utf8"); } catch {}
+    if (anterior && anterior !== json && valido(anterior)) respaldar(anterior);
+    fs.writeFileSync(file() + ".tmp", json); fs.renameSync(file() + ".tmp", file());
+  } catch (err) { console.error(err); }
 });
+ipcMain.handle("backups-list", () => copiasOrdenadas().slice(0, 60));
+ipcMain.handle("backups-restore", (_e, name) => {
+  if (!OK_NOMBRE.test(String(name))) return false;
+  try {
+    const t = fs.readFileSync(path.join(dirCopias(), name), "utf8");
+    if (!valido(t)) return false;
+    let actual = null; try { actual = fs.readFileSync(file(), "utf8"); } catch {}
+    if (actual && valido(actual)) respaldar(actual); // lo de ahora también queda guardado
+    fs.writeFileSync(file() + ".tmp", t); fs.renameSync(file() + ".tmp", file());
+    return true;
+  } catch { return false; }
+});
+ipcMain.handle("backups-open", () => { fs.mkdirSync(dirCopias(), { recursive: true }); return shell.openPath(dirCopias()); });
 // Una alarma trae la ventana al frente, la hace parpadear en la barra de tareas y muestra aviso de Windows
 ipcMain.on("attention", (_e, title) => {
   if (!win) return;

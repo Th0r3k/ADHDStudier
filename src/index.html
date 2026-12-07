@@ -181,6 +181,12 @@ svg.ring{width:230px;height:230px}
     </div>
     <div class="row" style="margin-top:12px"><button class="b g" id="testAlarm">🔊 Probar alarma</button></div>
   </div>
+  <div class="card">
+    <h2>💾 Copias de seguridad</h2>
+    <p class="sub">La app guarda sola una copia cada vez que cambias algo (las últimas 100) y una por día durante 30 días. Si algo falla, restaura una.</p>
+    <div id="bk"><p class="sub">Las copias están disponibles en la app instalada de Windows.</p></div>
+    <div class="row" style="margin-top:10px"><button class="b g" id="bkopen" style="display:none">📂 Abrir carpeta de copias</button></div>
+  </div>
 </section>
 <p class="note">Tus datos se guardan en tu ordenador. Las alarmas suenan aunque la ventana esté minimizada.</p>
 </main>
@@ -189,6 +195,7 @@ svg.ring{width:230px;height:230px}
   <div id="updT" style="font-weight:700;font-size:19px;margin-bottom:6px"></div>
   <div id="updS" class="tag" style="margin-bottom:12px"></div>
   <div class="row" id="updB" style="justify-content:center"></div></div>
+<div id="dlg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:430px;width:100%;text-align:center;margin:0"><h2 id="dlgT"></h2><p id="dlgS" class="sub"></p><div class="row" style="justify-content:center"><button class="b g" id="dlgNo">Cancelar</button><button class="b r" id="dlgYes">Borrar</button></div></div></div>
 <div id="alarm"><h1 id="almT">⏰</h1><div id="almB" class="row" style="justify-content:center"></div></div>
 <div class="toast" id="toast"></div>
 <div class="pop" id="pop"></div>
@@ -213,6 +220,11 @@ const allParts=()=>S.subjects.flatMap(s=>s.topics.flatMap(t=>t.parts.map(p=>({s,
 const find=id=>allParts().find(x=>x.p.id===id);
 const badges=[{t:"🌱 Primera parte",ok:()=>S.done>=1},{t:"🏅 5 partes hechas",ok:()=>S.done>=5},{t:"⏱️ 1 hora de foco",ok:()=>S.mins>=60},{t:"🔁 4 sesiones",ok:()=>S.sessions>=4},{t:"🚀 Nivel 3",ok:()=>lvl()>=3}];
 
+/* ---------- confirmaciones ---------- */
+function ask(titulo,sub,si,fn){const d=$("#dlg");$("#dlgT").textContent=titulo;$("#dlgS").textContent=sub||"";$("#dlgYes").textContent=si||"Sí, borrar";d.style.display="flex";$("#dlgNo").focus();
+  const close=()=>{d.style.display="none";document.removeEventListener("keydown",esc)};const esc=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",esc);
+  $("#dlgNo").onclick=close;$("#dlgYes").onclick=()=>{close();fn()};d.onclick=e=>{if(e.target===d)close()}}
+const plural=(n,a,b)=>n+" "+(n===1?a:b);
 /* ---------- sonido y avisos ---------- */
 let ac;function beep(f=660,d=.18,v=.18){if(!S.set.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function chime(){beep(784);setTimeout(()=>beep(988),130);setTimeout(()=>beep(1318),260)}
@@ -352,9 +364,9 @@ function temas(){
   document.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>setDraft(b.dataset.dt,+b.dataset.v));
   document.querySelectorAll("[data-idea]").forEach(b=>b.onclick=()=>{document.querySelector(`[data-apn="${b.dataset.idea}"]`).value=b.dataset.in;document.querySelector(`[data-apn="${b.dataset.idea}"]`).focus();setDraft(b.dataset.idea,+b.dataset.im)});
   document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>startPart(b.dataset.play));
-  document.querySelectorAll("[data-delp]").forEach(b=>b.onclick=()=>{const x=find(b.dataset.delp);x.t.parts=x.t.parts.filter(p=>p.id!==b.dataset.delp);save();temas()});
-  document.querySelectorAll("[data-deltopic]").forEach(b=>b.onclick=()=>{S.subjects.forEach(s=>s.topics=s.topics.filter(t=>t.id!==b.dataset.deltopic));save();temas()});
-  document.querySelectorAll("[data-delsubj]").forEach(b=>b.onclick=()=>{S.subjects=S.subjects.filter(s=>s.id!==b.dataset.delsubj);save();temas()});
+  document.querySelectorAll("[data-delp]").forEach(b=>b.onclick=()=>{const x=find(b.dataset.delp);ask("¿Borrar esta parte?","«"+x.p.n+"»",null,()=>{x.t.parts=x.t.parts.filter(p=>p.id!==b.dataset.delp);save();temas()})});
+  document.querySelectorAll("[data-deltopic]").forEach(b=>b.onclick=()=>{const t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===b.dataset.deltopic);ask("¿Borrar el tema «"+t.n+"»?","Se borrarán también sus "+plural(t.parts.length,"parte","partes")+".",null,()=>{S.subjects.forEach(s=>s.topics=s.topics.filter(x=>x.id!==t.id));save();temas()})});
+  document.querySelectorAll("[data-delsubj]").forEach(b=>b.onclick=()=>{const s=S.subjects.find(s=>s.id===b.dataset.delsubj),np=s.topics.reduce((a,t)=>a+t.parts.length,0);ask("¿Borrar la asignatura «"+s.n+"»?","Se borrarán sus "+plural(s.topics.length,"tema","temas")+" y "+plural(np,"parte","partes")+".",null,()=>{S.subjects=S.subjects.filter(x=>x.id!==s.id);save();temas()})});
   const addPart=tid=>{const t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===tid),i=document.querySelector(`[data-apn="${tid}"]`),n=i.value.trim();if(!n){toast("Escribe el nombre de la parte");i.focus();return}
     t.parts.push({id:uid(),n,m:draft(tid).m,sp:0,d:false});OPEN.add(tid);save();temas();document.querySelector(`[data-apn="${tid}"]`).focus()};
   document.querySelectorAll("[data-addp]").forEach(b=>b.onclick=()=>addPart(b.dataset.addp));
@@ -366,7 +378,7 @@ $("#addSubj").onclick=()=>{const v=$("#newSubj").value.trim();if(!v)return;S.sub
 
 /* ---------- recordatorios ---------- */
 function rr(){const l=[...S.rems].sort((a,b)=>(a.at||0)-(b.at||0));$("#rems").innerHTML=l.length?l.map(r=>`<div class="rem"><span class="grow">🔔 ${esc(r.txt)}</span><span class="tag">${r.time?"a las "+r.time+(r.daily?" · cada día":""):"a las "+new Date(r.at).toTimeString().slice(0,5)}</span><button class="i" data-rd="${r.id}">✖</button></div>`).join(""):'<p class="sub">Aún no hay recordatorios.</p>';
- document.querySelectorAll("[data-rd]").forEach(b=>b.onclick=()=>{S.rems=S.rems.filter(r=>r.id!==b.dataset.rd);save();rr()})}
+ document.querySelectorAll("[data-rd]").forEach(b=>b.onclick=()=>{const r=S.rems.find(r=>r.id===b.dataset.rd);ask("¿Borrar este recordatorio?","«"+r.txt+"»",null,()=>{S.rems=S.rems.filter(x=>x.id!==r.id);save();rr()})})}
 $("#radd").onclick=()=>{const t=$("#rtxt").value.trim()||"Recordatorio",tm=$("#rtime").value;if(!tm)return;S.rems.push({id:uid(),txt:t,time:tm,daily:$("#rdaily").checked});$("#rtxt").value="";save();rr();toast("Recordatorio guardado")};
 $("#rinadd").onclick=()=>{const m=+$("#rin").value||1,t=$("#rtxt").value.trim()||"Recordatorio";S.rems.push({id:uid(),txt:t,at:Date.now()+m*60000});save();rr();toast("Te aviso dentro de "+m+" min")};
 
@@ -377,7 +389,7 @@ function prog(){
   $("#rewards").innerHTML=[...S.rewards].sort((a,b)=>a.xp-b.xp).map(r=>{const got=S.xp>=r.xp;return `<div class="topic" style="${got?"background:#effaf4":""}"><div class="row"><span>${got?"🎁 ¡Conseguido!":"🔒"}</span><input class="grow" data-rt="${r.id}" value="${esc(r.t)}" aria-label="Premio">${stepper("data-rs",r.id,0,r.xp+" XP")}<button class="i" data-rdel="${r.id}" title="Quitar premio">🗑</button></div><div class="bar"><i style="width:${Math.min(100,100*S.xp/r.xp)}%"></i></div><span class="tag">${Math.min(S.xp,r.xp)}/${r.xp} XP</span></div>`}).join("")+`<div class="topic"><b>➕ Añadir un premio</b><div class="row" style="margin-top:8px"><input class="grow" id="nrt" placeholder="Ej.: Una hora de videojuegos"><select id="nrx">${[50,100,150,200,300,500,750,1000].map(x=>`<option ${x===150?"selected":""} value="${x}">${x} XP</option>`).join("")}</select><button class="b" id="nradd">Añadir</button></div><p class="tag" style="margin:6px 0 0">Ganas unos 25 XP por cada sesión de 25 min y 20 XP por cada parte terminada.</p></div>`;
   document.querySelectorAll("[data-rt]").forEach(i=>i.onchange=()=>{const r=S.rewards.find(r=>r.id===i.dataset.rt);if(r){r.t=i.value.trim()||r.t;save();prog()}});
   document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{const r=S.rewards.find(r=>r.id===b.dataset.rs);if(r){r.xp=Math.min(5000,Math.max(50,r.xp+(+b.dataset.d)*50));save();prog()}});
-  document.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=()=>{S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rdel);save();prog()});
+  document.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=()=>{const r=S.rewards.find(r=>r.id===b.dataset.rdel);ask("¿Quitar este premio?","«"+r.t+"»",null,()=>{S.rewards=S.rewards.filter(x=>x.id!==r.id);save();prog()})});
   $("#nradd").onclick=()=>{const t=$("#nrt").value.trim();if(!t){toast("Escribe cuál es el premio");return}S.rewards.push({id:uid(),t,xp:Math.max(10,+$("#nrx").value||10)});save();prog();toast("Premio añadido 🎁")}}
 
 /* ---------- ajustes, parking, nav ---------- */
@@ -387,9 +399,13 @@ function setUi(){document.querySelectorAll("[data-sk]").forEach(e=>{const k=e.da
 setUi();
 $("#testAlarm").onclick=()=>alarm("🔔 Así sonará la alarma",[{t:"Vale, la oigo"}]);
 $("#park").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim()){S.park.push(e.target.value.trim());e.target.value="";save();pk()}});
-function pk(){$("#parkList").innerHTML=S.park.map((p,i)=>`<div class="rem"><span class="grow">${esc(p)}</span><button class="i" data-pk="${i}">✖</button></div>`).join("");document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{S.park.splice(+b.dataset.pk,1);save();pk()})}
+function pk(){$("#parkList").innerHTML=S.park.map((p,i)=>`<div class="rem"><span class="grow">${esc(p)}</span><button class="i" data-pk="${i}">✖</button></div>`).join("");document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const i=+b.dataset.pk;ask("¿Borrar esta nota?","«"+S.park[i]+"»",null,()=>{S.park.splice(i,1);save();pk()})})}
 function head(){$("#xp").textContent=S.xp;$("#lvl").textContent=lvl();$("#streak").textContent=S.streak;prog()}
-function go(v){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));["foco","temas","rec","prog","aj"].forEach(k=>$("#v-"+k).hidden=k!==v);if(v==="prog")prog();window.scrollTo(0,0)}
+const fechaBk=ms=>{const d=new Date(ms);return d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"})+", "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",second:"2-digit"})};
+async function bk(){if(!API||!API.backups)return;$("#bkopen").style.display="";$("#bkopen").onclick=()=>API.openBackups();
+  const l=await API.backups();$("#bk").innerHTML=l.length?`<div style="max-height:300px;overflow:auto">`+l.map(c=>`<div class="rem"><span class="grow">${c.kind==="diario"?"📅 Copia del día":"🕒 Antes de un cambio"} · ${fechaBk(c.ms)}</span><button class="i" data-rst="${c.name}">Restaurar</button></div>`).join("")+`</div>`:'<p class="sub">Aún no hay copias: se crean al cambiar algo.</p>';
+  document.querySelectorAll("[data-rst]").forEach(b=>b.onclick=()=>ask("¿Restaurar esta copia?","Se volverá a como estaba el "+fechaBk(l.find(c=>c.name===b.dataset.rst).ms)+". Lo de ahora también queda guardado como copia.","Sí, restaurar",async()=>{const ok=await API.restore(b.dataset.rst);if(ok)location.reload();else toast("No se pudo restaurar esa copia")}))}
+function go(v){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));["foco","temas","rec","prog","aj"].forEach(k=>$("#v-"+k).hidden=k!==v);if(v==="prog")prog();if(v==="aj")bk();window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.addEventListener("click",()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},{once:true});
 if(API&&API.onUpdate)API.onUpdate(s=>{

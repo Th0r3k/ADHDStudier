@@ -18,5 +18,8 @@ setTimeout(()=>{
  const nt=qa("[data-tn]").find(i=>i.value==="Tema nuevo");const ntid=nt.dataset.tn;
  const nparts=qa(`[data-det="${ntid}"]`)[0].closest(".topic").querySelectorAll("[data-pn]").length;console.log("parts in new topic:",nparts);if(nparts!==9)errs.push("plantilla");
  // borrar todo -> random oculto
- qa("[data-delsubj]").forEach(b=>b.click());console.log("rand visible after delete all:",q("#rand").style.display!=="none");
+ const n0=qa("[data-delsubj]").length;q("[data-delsubj]").click();
+ console.log("dialog visible:",q("#dlg").style.display==="flex","still there:",qa("[data-delsubj]").length===n0);if(q("#dlg").style.display!=="flex"||qa("[data-delsubj]").length!==n0)errs.push("confirm1");
+ q("#dlgNo").click();if(qa("[data-delsubj]").length!==n0)errs.push("cancel borra");
+ while(qa("[data-delsubj]").length){q("[data-delsubj]").click();q("#dlgYes").click()}console.log("rand visible after delete all:",q("#rand").style.display!=="none");
  console.log("errors:",errs);process.exit(errs.length||q("#rand").style.display!=="none"?1:0)},300);
