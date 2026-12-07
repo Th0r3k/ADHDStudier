@@ -14,6 +14,9 @@ setTimeout(()=>{
  console.log("added:",qa("[data-pn]").some(i=>i.value==="Leer apartado 9"),"open kept:",q(`[data-det="${tid}"]`).open);
  q(`[data-dup="${tid}"]`).click();console.log("topics now:",qa("[data-tn]").map(i=>i.value));
  q('[data-sk="focus"] [data-sd="1"]').click();console.log("focus:",q('[data-sk="focus"] b').textContent);
+ const sid=q("[data-addt]").dataset.addt;q(`[data-nt="${sid}"]`).value="Tema nuevo";q(`[data-addt="${sid}"]`).click();
+ const nt=qa("[data-tn]").find(i=>i.value==="Tema nuevo");const ntid=nt.dataset.tn;
+ const nparts=qa(`[data-det="${ntid}"]`)[0].closest(".topic").querySelectorAll("[data-pn]").length;console.log("parts in new topic:",nparts);if(nparts!==9)errs.push("plantilla");
  // borrar todo -> random oculto
  qa("[data-delsubj]").forEach(b=>b.click());console.log("rand visible after delete all:",q("#rand").style.display!=="none");
  console.log("errors:",errs);process.exit(errs.length||q("#rand").style.display!=="none"?1:0)},300);

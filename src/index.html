@@ -313,7 +313,10 @@ function ui(){
 /* ---------- temas ---------- */
 const fmtM=m=>m>=60?(Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"")):m+" min";
 const stepper=(attr,id,m,txt)=>`<span class="stp"><button type="button" ${attr}="${id}" data-d="-1" aria-label="Menos">−</button><b>${txt||fmtM(m)}</b><button type="button" ${attr}="${id}" data-d="1" aria-label="Más">+</button></span>`;
-const TIMES=[10,15,20,25,30,45,60],IDEAS=[["📖 Leer",20],["🗒 Esquema",25],["✏️ Ejercicios",30],["📝 Resumir",15],["🔁 Repasar",15],["🧠 Memorizar",20]];
+const TIMES=[10,15,20,25,30,45,60];
+const TPL=[["Leer un epígrafe",20,30],["Hacer esquema mudo",15,20],["Ver una parte de clase grabada",20,40],["Escribir un fragmento de tema",20,30],["Leer un práctico y hacer estructura",15,25],["Revisar programación",20,30],["Ensayar oral",3,10],["Hacer reto semanal / IA",10,15],["Repaso breve",10,20]];
+const mid=(lo,hi)=>Math.max(5,Math.round((lo+hi)/2/5)*5);
+const tplParts=()=>TPL.map(([n,lo,hi])=>({id:uid(),n,m:mid(lo,hi),r:[lo,hi],sp:0,d:false}));
 const OPEN=new Set(),DRAFT={};
 const draft=tid=>DRAFT[tid]||(DRAFT[tid]={m:20});
 const nextStep=(m,d)=>Math.min(180,Math.max(5,m+d*5));
@@ -326,28 +329,28 @@ function temas(){
     ${t.parts.map(p=>`<div class="part ${p.d?"done":""} ${A&&A.pid===p.id?"cur":""}">
       <input type="checkbox" data-chk="${p.id}" ${p.d?"checked":""}>
       <input class="n pn" data-pn="${p.id}" value="${esc(p.n)}" aria-label="Nombre de la parte">${p.sp>=1?`<span class="tag">(${Math.round(p.sp)} min usados)</span>`:""}
-      ${stepper("data-pm",p.id,p.m)}
+      ${p.r?`<span class="tag" title="Tiempo orientativo habitual">(${p.r[0]}-${p.r[1]} min)</span>`:""}${stepper("data-pm",p.id,p.m)}
       ${p.d?"":`<button class="i" data-play="${p.id}" title="Empezar con temporizador">▶ ⏱</button>`}
       <button class="i" data-delp="${p.id}">✖</button></div>`).join("")}
     <details class="addp" data-det="${t.id}" ${OPEN.has(t.id)?"open":""}><summary>➕ Añadir una parte</summary>
-      <p class="tag" style="margin:8px 0 0">Elige una idea o escribe el nombre:</p>
-      <div class="chips">${IDEAS.map(([n,m])=>`<button type="button" class="chip" data-idea="${t.id}" data-in="${n.replace(/^\S+\s+/,"")}" data-im="${m}">${n}</button>`).join("")}</div>
+      <p class="tag" style="margin:8px 0 0">Elige un tipo de tarea (con su tiempo orientativo) o escribe el nombre:</p>
+      <div class="chips">${TPL.map(([n,lo,hi])=>`<button type="button" class="chip" data-idea="${t.id}" data-in="${esc(n)}" data-im="${mid(lo,hi)}" title="${lo}-${hi} min">${esc(n)}</button>`).join("")}</div>
       <div class="row"><input class="grow" data-apn="${t.id}" placeholder="Nombre de la parte (ej.: Leer apartado 3)">${stepper("data-dm",t.id,draft(t.id).m)}</div>
       <div class="chips" data-tc="${t.id}">${TIMES.map(x=>`<button type="button" class="chip ${draft(t.id).m===x?"on":""}" data-dt="${t.id}" data-v="${x}">${fmtM(x)}</button>`).join("")}</div>
       <button type="button" class="b" data-addp="${t.id}">Añadir a la lista</button></details>
    </div>`}).join("")}
-   <div class="row" style="margin-top:8px"><input class="grow" data-nt="${s.id}" placeholder="Nuevo tema (ej.: Tema 4)"><button class="b g" data-addt="${s.id}">Añadir tema</button></div></div>`).join("");
+   <div class="row" style="margin-top:8px"><input class="grow" data-nt="${s.id}" placeholder="Nuevo tema (ej.: Tema 4)"><label class="tag"><input type="checkbox" data-tpl="${s.id}" checked> Con las partes por defecto</label><button class="b g" data-addt="${s.id}">Añadir tema</button></div></div>`).join("");
   document.querySelectorAll("[data-chk]").forEach(c=>c.onchange=()=>{const x=find(c.dataset.chk);if(c.checked){finishPart(x.p.id)}else{x.p.d=false;S.done=Math.max(0,S.done-1);save()}temas();prog()});
   document.querySelectorAll("[data-tn]").forEach(i=>i.onchange=()=>{const t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===i.dataset.tn);if(t&&i.value.trim()){t.n=i.value.trim();save()}});
   document.querySelectorAll("[data-pn]").forEach(i=>i.onchange=()=>{const x=find(i.dataset.pn);if(x&&i.value.trim()){x.p.n=i.value.trim();save()}});
   document.querySelectorAll("[data-dup]").forEach(b=>b.onclick=()=>{for(const s of S.subjects){const k=s.topics.findIndex(t=>t.id===b.dataset.dup);if(k<0)continue;const t=s.topics[k];
-    s.topics.splice(k+1,0,{id:uid(),n:t.n+" (copia)",parts:t.parts.map(p=>({id:uid(),n:p.n,m:p.m,sp:0,d:false}))});save();temas();toast("Tema duplicado. Cambia el nombre y lo que quieras");break}});
+    s.topics.splice(k+1,0,{id:uid(),n:t.n+" (copia)",parts:t.parts.map(p=>({id:uid(),n:p.n,m:p.m,r:p.r,sp:0,d:false}))});save();temas();toast("Tema duplicado. Cambia el nombre y lo que quieras");break}});
   document.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const x=find(b.dataset.pm);x.p.m=nextStep(x.p.m,+b.dataset.d);save();temas()});
   document.querySelectorAll("[data-det]").forEach(d=>d.ontoggle=()=>{d.open?OPEN.add(d.dataset.det):OPEN.delete(d.dataset.det)});
   const setDraft=(tid,m)=>{draft(tid).m=m;const det=document.querySelector(`[data-det="${tid}"]`);det.querySelector(".stp b").textContent=fmtM(m);det.querySelectorAll(`[data-dt]`).forEach(c=>c.classList.toggle("on",+c.dataset.v===m))};
   document.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>setDraft(b.dataset.dm,nextStep(draft(b.dataset.dm).m,+b.dataset.d)));
   document.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>setDraft(b.dataset.dt,+b.dataset.v));
-  document.querySelectorAll("[data-idea]").forEach(b=>b.onclick=()=>{document.querySelector(`[data-apn="${b.dataset.idea}"]`).value=b.dataset.in+" ";document.querySelector(`[data-apn="${b.dataset.idea}"]`).focus();setDraft(b.dataset.idea,+b.dataset.im)});
+  document.querySelectorAll("[data-idea]").forEach(b=>b.onclick=()=>{document.querySelector(`[data-apn="${b.dataset.idea}"]`).value=b.dataset.in;document.querySelector(`[data-apn="${b.dataset.idea}"]`).focus();setDraft(b.dataset.idea,+b.dataset.im)});
   document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>startPart(b.dataset.play));
   document.querySelectorAll("[data-delp]").forEach(b=>b.onclick=()=>{const x=find(b.dataset.delp);x.t.parts=x.t.parts.filter(p=>p.id!==b.dataset.delp);save();temas()});
   document.querySelectorAll("[data-deltopic]").forEach(b=>b.onclick=()=>{S.subjects.forEach(s=>s.topics=s.topics.filter(t=>t.id!==b.dataset.deltopic));save();temas()});
@@ -356,7 +359,7 @@ function temas(){
     t.parts.push({id:uid(),n,m:draft(tid).m,sp:0,d:false});OPEN.add(tid);save();temas();document.querySelector(`[data-apn="${tid}"]`).focus()};
   document.querySelectorAll("[data-addp]").forEach(b=>b.onclick=()=>addPart(b.dataset.addp));
   document.querySelectorAll("[data-apn]").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")addPart(i.dataset.apn)});
-  document.querySelectorAll("[data-addt]").forEach(b=>b.onclick=()=>{const s=S.subjects.find(s=>s.id===b.dataset.addt),i=document.querySelector(`[data-nt="${s.id}"]`);if(!i.value.trim())return;s.topics.push({id:uid(),n:i.value.trim(),parts:[]});save();temas()});
+  document.querySelectorAll("[data-addt]").forEach(b=>b.onclick=()=>{const s=S.subjects.find(s=>s.id===b.dataset.addt),i=document.querySelector(`[data-nt="${s.id}"]`);if(!i.value.trim())return;const withTpl=document.querySelector(`[data-tpl="${s.id}"]`).checked;const nt={id:uid(),n:i.value.trim(),parts:withTpl?tplParts():[]};OPEN.add(nt.id);s.topics.push(nt);save();temas()});
   $("#rand").style.display=S.subjects.some(s=>s.topics.some(t=>t.parts.some(p=>!p.d)))?"":"none";
 }
 $("#addSubj").onclick=()=>{const v=$("#newSubj").value.trim();if(!v)return;S.subjects.push({id:uid(),n:v,topics:[]});$("#newSubj").value="";save();temas()};
