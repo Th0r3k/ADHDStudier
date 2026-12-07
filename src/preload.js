@@ -8,5 +8,6 @@ contextBridge.exposeInMainWorld("api", {
   backups: () => ipcRenderer.invoke("backups-list"),
   restore: (n) => ipcRenderer.invoke("backups-restore", n),
   openBackups: () => ipcRenderer.invoke("backups-open"),
+  notify: (t, b) => ipcRenderer.send("notify", t, b),
   attention: (t) => ipcRenderer.send("attention", t),
 });

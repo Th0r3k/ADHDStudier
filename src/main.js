@@ -82,6 +82,7 @@ ipcMain.handle("backups-restore", (_e, name) => {
   } catch { return false; }
 });
 ipcMain.handle("backups-open", () => { fs.mkdirSync(dirCopias(), { recursive: true }); return shell.openPath(dirCopias()); });
+ipcMain.on("notify", (_e, t, b) => { if (Notification.isSupported()) new Notification({ title: String(t), body: String(b) }).show(); });
 // Una alarma trae la ventana al frente, la hace parpadear en la barra de tareas y muestra aviso de Windows
 ipcMain.on("attention", (_e, title) => {
   if (!win) return;

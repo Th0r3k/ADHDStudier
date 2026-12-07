@@ -40,6 +40,20 @@ setTimeout(async()=>{
  E("begin('focus',25,'x','y',null)");E("A.endAt=Date.now()+290000");await W(700);console.log("aviso 5 min disparado:",E("!!A.fired.w5"));if(!E("!!A.fired.w5"))errs.push("aviso 5 min");
  E("A=null;ui()");q("#sum").click();console.log("resumen:",q("#introBox h1").textContent);if(!q("#introBox h1").textContent.includes("Resumen"))errs.push("resumen");
  q("#sClose").click();
+ // --- girasol y tema oscuro ---
+ const g0=E("S.sun.g");E("A=null;ui()");const p0=E("allParts().find(x=>!x.p.d).p.id");E("finishPart('"+p0+"')");await W(2600);
+ console.log("girasol crece:",g0,"->",E("S.sun.g"),"|",E("S.sun.log[0].txt"));if(E("S.sun.g")<=g0)errs.push("girasol no crece");
+ E("S.sun.last=dayKey(new Date(Date.now()-3*864e5))");E("S.sun.mood=0");E("checkSun()");await W(1700);
+ console.log("marchito:",E("sunWilt()"),"|",E("S.sun.log[0].txt"));if(E("sunWilt()")<2)errs.push("no se marchita");
+ const lg=E("S.sun.g");const p1=E("allParts().find(x=>!x.p.d).p.id");E("finishPart('"+p1+"')");await W(2600);
+ console.log("reanimado:",E("sunWilt()"),"crecido:",E("S.sun.g")>lg,"|",E("S.sun.log[0].txt"));if(E("sunWilt()")!==0||E("S.sun.g")<=lg)errs.push("no se reanima");
+ q('[data-v="sun"]').click();console.log("tab girasol svg:",!!q("#sunBig svg"),q("#sunTitle").textContent);if(!q("#sunBig svg"))errs.push("sin svg");
+ for(let st=0;st<10;st++)for(let w=0;w<4;w++){const sv=E(`sunSVG(${st},${w})`);if(!sv.startsWith("<svg")||sv.includes("NaN"))errs.push("svg "+st+"/"+w)}
+ q("#themeBtn").click();console.log("tema tras botón:",D.documentElement.dataset.theme);
+ q('[data-th="dark"]').click();if(D.documentElement.dataset.theme!=="dark")errs.push("tema oscuro");
+ q('[data-th="light"]').click();if(D.documentElement.dataset.theme!=="light")errs.push("tema claro");
+ q('[data-th="auto"]').click();console.log("tema auto:",D.documentElement.dataset.theme,E("S.set.theme"));
+ q('[data-v="foco"]').click();
  // borrar todo -> random oculto
  const n0=qa("[data-delsubj]").length;q("[data-delsubj]").click();
  console.log("dialog visible:",q("#dlg").style.display==="flex","still there:",qa("[data-delsubj]").length===n0);if(q("#dlg").style.display!=="flex"||qa("[data-delsubj]").length!==n0)errs.push("confirm1");

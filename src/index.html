@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta name="color-scheme" content="light dark">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudio en pasos</title>
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#23262b;--mute:#6b7280;--acc:#3b6ef5;--ok:#22a06b;--warn:#e8890c;--bad:#d64545;--line:#e6e2d9}
+:root{--bg:#f6f4ef;--card:#fff;--ink:#23262b;--mute:#6b7280;--acc:#3b6ef5;--ok:#22a06b;--warn:#e8890c;--bad:#d64545;--line:#e6e2d9;--soft:var(--soft);--soft2:var(--soft2);--tipbg:var(--tipbg);--tipline:var(--tipline);--track:var(--track);--topicbg:var(--topicbg);--redbg:var(--redbg);--locked:var(--locked);--okbg:#effaf4;--okline:var(--okline)}
+html[data-theme=dark]{color-scheme:dark;--bg:#14161b;--card:#1d2027;--ink:#e8eaee;--mute:#9aa3b2;--acc:#6f95ff;--ok:#2fb67a;--warn:#f0a020;--bad:#ef6a6a;--line:#2c313b;--soft:#262c3a;--soft2:#22304a;--tipbg:#33291a;--tipline:#5a4a22;--track:#2d313a;--topicbg:#191c22;--redbg:#3a2226;--locked:#23262c;--okbg:#18322a;--okline:#2b5a47}
 *{box-sizing:border-box}
 body{margin:0;font:17px/1.45 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
 header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:5}
@@ -20,27 +22,27 @@ h2{margin:0 0 4px;font-size:21px}h3{margin:0;font-size:18px}
 .sub{color:var(--mute);margin:0 0 12px;font-size:15px}
 button.b{border:0;border-radius:12px;background:var(--acc);color:#fff;font:600 16px inherit;padding:11px 16px;cursor:pointer}
 button.b.big{display:block;width:100%;font-size:22px;padding:18px;border-radius:16px}
-button.b.g{background:#eef1f8;color:var(--acc)}
-button.b.ok{background:var(--ok)}button.b.r{background:#fdeaea;color:var(--bad)}
-button.i{border:0;background:#eef1f8;border-radius:9px;padding:6px 9px;cursor:pointer;font-size:15px}
-input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:100%}
+button.b.g{background:var(--soft);color:var(--acc)}
+button.b.ok{background:var(--ok)}button.b.r{background:var(--redbg);color:var(--bad)}
+button.i{border:0;background:var(--soft);border-radius:9px;padding:6px 9px;cursor:pointer;font-size:15px}
+input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);max-width:100%}
 textarea{width:100%;min-height:90px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grow{flex:1;min-width:140px}
-.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:#eef1f8;color:var(--acc);font-size:13px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--acc);font-size:13px}
 .tag{font-size:14px;color:var(--mute)}
-.bar{height:10px;background:#eceae3;border-radius:99px;overflow:hidden;margin:6px 0}
+.bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden;margin:6px 0}
 .bar>i{display:block;height:100%;background:var(--ok);transition:width .4s}
 .subj{border-left:6px solid var(--acc);padding-left:12px;margin:18px 0 8px}
-.topic{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:#fcfbf8}
+.topic{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:var(--topicbg)}
 .topic-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .part{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .part:last-child{border:0}
 .part input[type=checkbox]{width:22px;height:22px}
 .part .n{flex:1;min-width:150px}
 .part.done .n{text-decoration:line-through;color:var(--mute)}
-.part input.pn{border-color:transparent;background:transparent}.part input.pn:focus{border-color:var(--acc);background:#fff}
-.part.cur{background:#eef4ff;border-radius:10px;padding-left:8px}
+.part input.pn{border-color:transparent;background:transparent}.part input.pn:focus{border-color:var(--acc);background:var(--card)}
+.part.cur{background:var(--soft2);border-radius:10px;padding-left:8px}
 .mm{width:64px;text-align:center}
 .timer{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 svg.ring{width:230px;height:230px}
@@ -50,43 +52,49 @@ svg.ring{width:230px;height:230px}
 #alarm.show{display:flex;animation:fl 1s infinite}
 #alarm h1{font-size:34px;margin:0}
 @keyframes fl{50%{background:rgba(232,137,12,.94)}}
-#alarm .b{background:#fff;color:var(--ink);font-size:20px}
+#alarm .b{background:#fff;color:#23262b;font-size:20px}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(80px);background:#23262b;color:#fff;padding:14px 22px;border-radius:14px;opacity:0;transition:all .3s;z-index:40;max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .pop{position:fixed;left:50%;top:22%;transform:translateX(-50%) scale(.6);opacity:0;background:var(--ok);color:#fff;padding:16px 28px;border-radius:20px;font-weight:700;font-size:24px;pointer-events:none;transition:all .3s;z-index:45}
 .pop.show{opacity:1;transform:translateX(-50%) scale(1)}
-.badge{display:inline-block;margin:4px 6px 4px 0;padding:7px 12px;border-radius:12px;background:#fff7e0;border:1px solid #f3dc9a;font-size:15px}
-.badge.lock{background:#f0efea;border-color:var(--line);color:var(--mute);filter:grayscale(1)}
+.badge{display:inline-block;margin:4px 6px 4px 0;padding:7px 12px;border-radius:12px;background:var(--tipbg);border:1px solid var(--tipline);font-size:15px}
+.badge.lock{background:var(--locked);border-color:var(--line);color:var(--mute);filter:grayscale(1)}
 .set{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}
 .set input[type=number]{width:80px}
-.stp{display:inline-flex;align-items:center;gap:4px;background:#eef1f8;border-radius:12px;padding:3px}
-.stp button{border:0;background:#fff;border-radius:9px;width:34px;height:34px;font-size:20px;cursor:pointer;color:var(--acc);font-weight:700}
+.stp{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:12px;padding:3px}
+.stp button{border:0;background:var(--card);border-radius:9px;width:34px;height:34px;font-size:20px;cursor:pointer;color:var(--acc);font-weight:700}
 .stp button:hover{background:var(--acc);color:#fff}
 .stp b{min-width:78px;text-align:center;font-size:16px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 13px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 13px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
 .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.addp{margin-top:10px;background:#fff;border:1px dashed var(--acc);border-radius:12px;padding:8px 12px}
+.addp{margin-top:10px;background:var(--card);border:1px dashed var(--acc);border-radius:12px;padding:8px 12px}
 .addp summary{cursor:pointer;color:var(--acc);font-weight:600}
 #intro{position:fixed;inset:0;background:linear-gradient(160deg,#3b6ef5,#7a4df0);z-index:48;display:none;overflow:auto;padding:20px}
 #intro.show{display:block}
-#intro .box{max-width:620px;margin:0 auto;background:#fff;border-radius:24px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#intro .box{max-width:620px;margin:0 auto;background:var(--card);border-radius:24px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 #intro h1{margin:0 0 6px;font-size:28px}
 #intro .big-msg{font-size:19px;margin:0 0 16px}
-#intro .pick{background:#eef4ff;border-radius:16px;padding:16px;margin:12px 0;text-align:center}
+#intro .pick{background:var(--soft2);border-radius:16px;padding:16px;margin:12px 0;text-align:center}
 #intro .pick b{font-size:21px;display:block;margin:4px 0}
 #intro .chk{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:16px;cursor:pointer}
 #intro .chk input{width:22px;height:22px}
-#intro .tip{background:#fff7e0;border:1px solid #f3dc9a;border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
+#intro .tip{background:var(--tipbg);border:1px solid var(--tipline);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
 .pop{max-width:90vw;text-align:center}
 .cf{position:fixed;top:-40px;z-index:80;pointer-events:none;font-size:26px;animation:fall 2.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(540deg);opacity:.9}}
-.stat{display:inline-block;background:#eef1f8;border-radius:12px;padding:6px 12px;font-size:15px;margin:3px 6px 3px 0}
+.stat{display:inline-block;background:var(--soft);border-radius:12px;padding:6px 12px;font-size:15px;margin:3px 6px 3px 0}
 .bar.lg{height:18px}.bar.lg>i{background:linear-gradient(90deg,#3b6ef5,#22a06b)}
 .chk2{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:16px;cursor:pointer}.chk2 input{width:22px;height:22px}
-#breakCard{background:linear-gradient(160deg,#effaf4,#fff);border-color:#bfe5d0}
+#breakCard{background:linear-gradient(160deg,var(--okbg),var(--card));border-color:var(--okline)}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:26px}
 .rem{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sway{animation:sway 5s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(1.8deg)}}
+.drop{opacity:0}.wet .drop{animation:drip 1.3s ease-in 2}
+@keyframes drip{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(190px)}}
+#sunMini svg,#sunBig svg{display:block;width:100%;height:auto}
+.logrow{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.logrow:last-child{border:0}
 </style>
 </head>
 <body>
@@ -95,23 +103,24 @@ svg.ring{width:230px;height:230px}
   <nav>
     <button data-v="foco" class="on">⏱ Foco</button>
     <button data-v="temas">📚 Temas</button>
+    <button data-v="sun">🌻 Girasol</button>
     <button data-v="rec">🔔 Recordatorios</button>
     <button data-v="prog">🏆 Progreso</button>
     <button data-v="aj">⚙️ Alarmas</button>
   </nav>
-  <div class="stats"><span>⭐ <b id="xp">0</b></span><span>Nivel <b id="lvl">1</b></span><span>🔥 <b id="streak">1</b></span></div>
+  <div class="stats"><button class="i" id="themeBtn" title="Cambiar entre tema claro y oscuro" aria-label="Cambiar tema">🌙</button><span>⭐ <b id="xp">0</b></span><span>Nivel <b id="lvl">1</b></span><span>🔥 <b id="streak">1</b></span></div>
 </header>
 
 <main>
 <!-- FOCO -->
 <section id="v-foco">
-  <div class="card" id="today"></div>
+  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center"><div id="sunMini" style="width:76px;flex:0 0 76px;cursor:pointer" title="Tu girasol"></div><div class="grow" id="todayInfo"></div></div></div>
   <div class="card" id="breakCard" style="display:none"></div>
   <div class="card">
     <div class="timer">
       <span class="pill" id="subj">Sin tarea elegida</span>
       <div class="task" id="curTask">Elige una parte en «Temas» o pulsa Empezar</div>
-      <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#eceae3" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#3b6ef5" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg>
+      <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" style="stroke:var(--track)" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#3b6ef5" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg>
       <div class="time" id="time">25:00</div>
       <div class="tag" id="phase">Listo para empezar</div>
       <div class="tag" id="cycle"></div>
@@ -157,6 +166,12 @@ svg.ring{width:230px;height:230px}
 </section>
 
 <!-- RECORDATORIOS -->
+<section id="v-sun" hidden>
+  <div class="card" style="text-align:center"><h2 id="sunTitle"></h2><div id="sunBig" style="max-width:300px;margin:8px auto"></div><p class="big-msg" id="sunState" style="font-size:18px;margin:8px 0"></p>
+    <div class="bar lg"><i id="sunBar" style="width:0"></i></div><p class="tag" id="sunNext"></p>
+    <p class="sub">Crece +3 por cada parte, +15 extra por cada tema completado y +1 por cada sesión de foco. Si pasan días sin estudiar se pone mustio, pero nunca muere ni pierde lo que ha crecido: estudiando un poco se reanima.</p></div>
+  <div class="card"><h2>📜 Diario del girasol</h2><div id="sunLog"></div></div>
+</section>
 <section id="v-rec" hidden>
   <div class="card">
     <h2>Nuevo recordatorio</h2>
@@ -183,6 +198,10 @@ svg.ring{width:230px;height:230px}
 
 <!-- AJUSTES -->
 <section id="v-aj" hidden>
+  <div class="card">
+    <h2>🎨 Aspecto</h2>
+    <div class="chips" id="themeChips"></div>
+  </div>
   <div class="card">
     <h2>Tiempos programados</h2>
     <p class="sub">La app encadena foco y descansos sola.</p>
@@ -217,7 +236,7 @@ svg.ring{width:230px;height:230px}
 <p class="note">Tus datos se guardan en tu ordenador. Las alarmas suenan aunque la ventana esté minimizada.</p>
 </main>
 
-<div id="upd" style="display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#fff;border:2px solid var(--acc);border-radius:18px;padding:18px 22px;box-shadow:0 8px 30px rgba(0,0,0,.2);max-width:92vw;width:440px;text-align:center">
+<div id="upd" style="display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--card);border:2px solid var(--acc);border-radius:18px;padding:18px 22px;box-shadow:0 8px 30px rgba(0,0,0,.2);max-width:92vw;width:440px;text-align:center">
   <div id="updT" style="font-weight:700;font-size:19px;margin-bottom:6px"></div>
   <div id="updS" class="tag" style="margin-bottom:12px"></div>
   <div class="row" id="updB" style="justify-content:center"></div></div>
@@ -248,6 +267,8 @@ const lvl=()=>1+Math.floor(S.xp/100);
 const p2=n=>String(n).padStart(2,"0");
 const dayKey=(d=new Date())=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const today=()=>S.log[dayKey()]||(S.log[dayKey()]={min:0,parts:0,xp:0,ses:0,list:[]});
+const dayDiff=(a,b)=>Math.round((new Date(a+"T12:00:00")-new Date(b+"T12:00:00"))/864e5);
+if(!S.sun)S.sun={g:0,last:dayKey(),mood:0,log:[{t:Date.now(),txt:"🌱 Has plantado tu girasol. ¡Cuídalo estudiando un poco cada día!"}]};
 function streak(){let n=0,d=new Date();const ok=k=>S.log[k]&&S.log[k].min>0;if(!ok(dayKey(d)))d.setDate(d.getDate()-1);while(ok(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
 const allParts=()=>S.subjects.flatMap(s=>s.topics.flatMap(t=>t.parts.map(p=>({s,t,p}))));
 const find=id=>allParts().find(x=>x.p.id===id);
@@ -279,6 +300,61 @@ function intro(reroll){
   if($("#iAdd"))$("#iAdd").onclick=()=>{close();go("temas")};
   if($("#iGo"))$("#iGo").onclick=()=>{const pid=M.pick.p.id;close();if(A){return}startPart(pid)}}
 $("#cheer").onclick=()=>intro();
+/* ---------- tema claro / oscuro ---------- */
+function applyTheme(){const t=S.set.theme||"auto",mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),dark=t==="dark"||(t==="auto"&&mq&&mq.matches);
+  document.documentElement.dataset.theme=dark?"dark":"light";const b=$("#themeBtn");if(b)b.textContent=dark?"☀️":"🌙";themeChips()}
+function setTheme(t){S.set.theme=t;save();applyTheme()}
+function themeChips(){const e=$("#themeChips");if(!e)return;const t=S.set.theme||"auto";
+  e.innerHTML=[["light","☀️ Claro"],["dark","🌙 Oscuro"],["auto","💻 Según el sistema"]].map(([k,n])=>`<button type="button" class="chip ${t===k?"on":""}" data-th="${k}">${n}</button>`).join("");
+  e.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>setTheme(b.dataset.th))}
+$("#themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if((S.set.theme||"auto")==="auto")applyTheme()})}catch(e){}
+/* ---------- girasol ---------- */
+const STAGES=[["Semilla",0],["Brotecito",3],["Plantita",8],["Tallo con hojas",16],["Capullo",28],["Girasol joven",45],["Girasol en flor",70],["Girasol radiante",100],["Girasol gigante",150],["Girasol legendario",220]];
+const stageOf=g=>{let s=0;STAGES.forEach(([,t],i)=>{if(g>=t)s=i});return s};
+const sunWilt=()=>{const d=dayDiff(dayKey(),S.sun.last);return d<=0?0:d===1?1:d<=3?2:3};
+const MOOD=["¡Feliz y bien regado! 🌞","Tiene sed 💧 Un ratito de estudio hoy y se pone contento.","Se está marchitando un poco 🥀 No pasa nada: estudia un poco y se reanima, no ha perdido nada de lo que creció.","Está muy mustio 🥀 pero sigue vivo y conserva todo lo que ha crecido. Un poco de estudio y revive."];
+const MOODNOTE=["","💧 Tu girasol tiene sed. ¡Un ratito de estudio hoy y se pone contento!","🥀 Tu girasol se está marchitando un poco. No pasa nada: con estudiar un poco se reanima y no pierde nada de lo que creció.","🥀 Tu girasol está muy mustio, pero sigue vivo y conserva todo lo que ha crecido. ¡Un poco de estudio y revive!"];
+function sunSVG(st,w){
+  const H=[0,22,48,80,106,126,138,146,152,156][st],top=226-H,bend=w*9,lean=w*16,x=100+bend;
+  const leaf=["#5fae4a","#7fa84f","#98a14e","#8a7c3f"][w],petal=["#f7c52b","#efc03f","#d9ae4a","#b8924a"][w],stem=["#4e9a3d","#6d9a46","#86913f","#7a6c37"][w];
+  let s=`<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tu girasol: ${STAGES[st][0]}"><rect width="200" height="260" rx="22" fill="var(--soft2)"/>`;
+  s+=`<path d="M62 232h76l-10 24H72z" fill="#c9733d"/><rect x="56" y="224" width="88" height="12" rx="5" fill="#d98650"/><ellipse cx="100" cy="226" rx="40" ry="4" fill="#5b3a21"/>`;
+  s+=`<g class="${w===0?"sway":""}" style="transform-origin:100px 226px">`;
+  if(st===0)s+=`<ellipse cx="100" cy="221" rx="7" ry="4" fill="#3b2a1a"/>`;
+  else{
+    s+=`<path d="M100 226 Q100 ${226-H*.5} ${x} ${top}" stroke="${stem}" stroke-width="${3+st*.9}" fill="none" stroke-linecap="round"/>`;
+    const nL=[0,1,2,2,3,4,4,5,6,6][st],P0=[100,226],P1=[100,226-H*.5],P2=[x,top];
+    for(let i=0;i<nL;i++){const t=.3+.5*i/Math.max(1,nL-1),m=1-t,px=m*m*P0[0]+2*m*t*P1[0]+t*t*P2[0],py=m*m*P0[1]+2*m*t*P1[1]+t*t*P2[1],side=i%2?1:-1,sz=8+st*1.7;
+      s+=`<ellipse cx="${px+side*sz}" cy="${py}" rx="${sz}" ry="${sz*.45}" transform="rotate(${side*(-25+w*28)} ${px} ${py})" fill="${leaf}"/>`}
+    if(st>=4){const r=[0,0,0,0,9,14,20,25,29,32][st];
+      s+=`<g transform="rotate(${lean} ${x} ${top})">`;
+      if(st===4)s+=`<circle cx="${x}" cy="${top}" r="${r}" fill="${stem}"/><path d="M${x-r*.6} ${top-r*.5} Q${x} ${top-r*1.8} ${x+r*.6} ${top-r*.5}Z" fill="${petal}"/>`;
+      else{const n=st>=7?16:12;for(let i=0;i<n;i++)s+=`<ellipse cx="${x}" cy="${top-r*1.2}" rx="${r*.3}" ry="${r*.55}" transform="rotate(${i*360/n} ${x} ${top})" fill="${petal}"/>`;
+        s+=`<circle cx="${x}" cy="${top}" r="${r*.85}" fill="#6b4423"/><circle cx="${x}" cy="${top}" r="${r*.5}" fill="#8a5a2e"/>`;
+        if(st>=7)for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=`<circle cx="${x+Math.cos(a)*r*.65}" cy="${top+Math.sin(a)*r*.65}" r="1.6" fill="#4a2e17"/>`}
+        if(st>=8)s+=`<circle cx="${x}" cy="${top}" r="${r*1.75}" fill="none" stroke="#f7c52b" stroke-opacity=".35" stroke-width="2"/>`}
+      s+=`</g>`}
+  }
+  s+=`</g><g>${[70,100,130].map((d,i)=>`<ellipse class="drop" style="animation-delay:${i*.25}s" cx="${d}" cy="24" rx="4" ry="6" fill="#4aa3ff"/>`).join("")}</g></svg>`;
+  return s}
+function sunAnim(){["#sunBig","#sunMini"].forEach(i=>{const e=$(i);e.classList.remove("wet");void e.offsetWidth;e.classList.add("wet");setTimeout(()=>e.classList.remove("wet"),3000)})}
+function renderSun(){
+  const g=S.sun.g,st=stageOf(g),w=sunWilt(),svg=sunSVG(st,w),nx=STAGES[st+1];
+  $("#sunMini").innerHTML=svg;$("#sunBig").innerHTML=svg;
+  $("#sunMini").onclick=()=>go("sun");
+  $("#sunTitle").textContent="🌻 "+STAGES[st][0];$("#sunState").textContent=MOOD[w];
+  const lo=STAGES[st][1],hi=nx?nx[1]:lo+1;$("#sunBar").style.width=(nx?Math.round(100*(g-lo)/(hi-lo)):100)+"%";
+  $("#sunNext").textContent=nx?"Te faltan "+(hi-g)+" puntos para «"+nx[0]+"» ("+g+" puntos en total)":"¡Etapa máxima! Tu girasol es legendario ("+g+" puntos)";
+  $("#sunLog").innerHTML=S.sun.log.map(l=>`<div class="logrow"><span class="tag">${new Date(l.t).toLocaleDateString("es-ES",{day:"numeric",month:"short"})}, ${new Date(l.t).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}</span><br>${esc(l.txt)}</div>`).join("")}
+function sunNote(txt,delay=0){setTimeout(()=>{S.sun.log.unshift({t:Date.now(),txt});S.sun.log.length=Math.min(S.sun.log.length,40);toast(txt,5500);if(API&&API.notify&&!document.hasFocus())API.notify("Tu girasol 🌻",txt);save();renderSun()},delay)}
+function sunTouch(){const w=sunWilt();S.sun.last=dayKey();S.sun.mood=0;if(w>0){sunNote("💧 ¡Has regado tu girasol estudiando! Se ha reanimado. 🌻");sunAnim()}save();renderSun()}
+function sunGrow(n,why){const s0=stageOf(S.sun.g),w0=sunWilt();S.sun.g+=n;S.sun.last=dayKey();S.sun.mood=0;const s1=stageOf(S.sun.g),nx=STAGES[s1+1];
+  let txt=w0>0?"💧 ¡Has regado tu girasol! Se ha reanimado y ha crecido +"+n+".":why==="tema"?"🌻🌻 ¡Tema completado! Tu girasol crece con fuerza (+"+n+").":why==="sesion"?"🌻 Tu girasol ha crecido +"+n+" por tu sesión de foco.":"🌻 Tu girasol ha crecido un poquito (+"+n+").";
+  if(s1>s0)txt+=" ✨ Nueva etapa: «"+STAGES[s1][0]+"».";else if(nx)txt+=" Te faltan "+(nx[1]-S.sun.g)+" para «"+nx[0]+"».";
+  save();renderSun();sunNote(txt,2400);if(w0>0||s1>s0)setTimeout(sunAnim,2400)}
+let lastSunCheck=0;
+function checkSun(){lastSunCheck=Date.now();const w=sunWilt();if(w!==S.sun.mood){S.sun.mood=w;if(w>0)sunNote(MOODNOTE[w],1500);save()}renderSun()}
 /* ---------- confirmaciones ---------- */
 function ask(titulo,sub,si,fn){const d=$("#dlg");$("#dlgT").textContent=titulo;$("#dlgS").textContent=sub||"";$("#dlgYes").textContent=si||"Sí, borrar";d.style.display="flex";$("#dlgNo").focus();
   const close=()=>{d.style.display="none";document.removeEventListener("keydown",esc)};const esc=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",esc);
@@ -324,6 +400,7 @@ $("#rand").onclick=()=>{
 $("#stop").onclick=()=>{if(A&&A.phase==="focus")credit(A.total-leftNow());A=null;ui()};
 $("#done").onclick=()=>{if(A&&A.pid){credit(A.total-leftNow());doneAndBreak(A.pid)}};
 function credit(sec){if(!A||!A.pid||sec<=0)return;const x=find(A.pid);if(x){x.p.sp+=sec/60;S.mins+=Math.round(sec/60)}
+  if(sec>=60)sunTouch();
   const t=today(),before=t.min;t.min+=sec/60;S.sinceLong=(S.sinceLong||0)+sec/60;
   const g=S.set.goal;[25,50,75,100].forEach(p=>{const th=g*p/100;if(before<th&&t.min>=th)setTimeout(()=>celebrate(p===100?"meta":"hito",p===100?"🎯 ¡Objetivo de hoy conseguido! "+g+" min de estudio":"✨ "+p+"% de tu objetivo de hoy. ¡Sigue así!"),1200)});
   save();head()}
@@ -332,6 +409,7 @@ function celebrate(kind,txt){const big=kind==="tema"||kind==="meta";pop(txt,big?
 function finishPart(pid){const x=find(pid);if(!x||x.p.d)return false;x.p.d=true;S.done++;const t=today();t.parts++;t.list=t.list||[];t.list.push(x.p.n);addXp(20);save();
   const topicDone=x.t.parts.every(p=>p.d);
   if(topicDone){addXp(50);celebrate("tema","🏆 ¡Tema completado! «"+x.t.n+"» (+70 XP)")}else celebrate("parte",rnd(PRAISE)+" +20 XP · parte nº "+t.parts+" de hoy");
+  sunGrow(topicDone?18:3,topicDone?"tema":"parte");
   return topicDone}
 const TIPS_BREAK=["💧 Bebe un vaso de agua","🧍 Levántate y estira brazos y espalda","👀 Mira algo lejos por la ventana durante 20 segundos","🌬️ Respira hondo cinco veces, despacio","🚶 Da un paseíto por casa","🍎 Come algo ligero (fruta o frutos secos)","🚻 Ve al baño si lo necesitas","💆 Relaja hombros, cuello y manos","☀️ Abre la ventana: aire fresco y luz","🎶 Escucha una canción que te guste"];
 const pickTips=n=>[...TIPS_BREAK].sort(()=>Math.random()-.5).slice(0,n);
@@ -352,7 +430,7 @@ function quick(m){quicks.push({id:uid(),m,endAt:Date.now()+m*60000});toast("Temp
 function rq(){$("#quicks").innerHTML=quicks.map(q=>`<div class="rem"><span class="grow">⏱ ${q.m} min</span><b>${fmt(Math.ceil((q.endAt-Date.now())/1000))}</b><button class="i" data-qx="${q.id}">✖</button></div>`).join("");document.querySelectorAll("[data-qx]").forEach(b=>b.onclick=()=>{quicks=quicks.filter(q=>q.id!==b.dataset.qx);rq()})}
 
 function endFocus(){
-  credit(A.total);const pid=A.pid;S.sessions++;today().ses++;addXp(Math.max(1,Math.round(A.total/60)));
+  credit(A.total);const pid=A.pid;S.sessions++;today().ses++;addXp(Math.max(1,Math.round(A.total/60)));sunGrow(1,"sesion");
   const x=pid&&find(pid),mins=startBreak("short",pid);
   const btns=[{t:"Vale, a descansar"},{t:"➕ 5 min más de foco",f:()=>{if(x)begin("focus",5,x.p.n,x.s.n+" · "+x.t.n,pid)}}];
   if(x&&!x.p.d)btns.push({t:"✔ Ya terminé esta parte",f:()=>doneAndBreak(pid)});
@@ -383,6 +461,7 @@ setInterval(()=>{
   }
   if(A)draw();
   if(!$("#v-foco").hidden)renderToday();
+  if(Date.now()-lastSunCheck>60000)checkSun();
   // temporizadores rápidos
   quicks=quicks.filter(q=>{if(now>=q.endAt){alarm("⏱ ¡Terminó el temporizador de "+q.m+" min!",[{t:"Vale"}]);return false}return true});
   if(quicks.length&&!$("#v-foco").hidden)rq();
@@ -403,7 +482,7 @@ const MSG0=["¡Empieza y verás cómo se llena la barra!","Un paso pequeño y ya
 function renderToday(){
   const t=today(),live=A&&A.phase==="focus"&&!A.paused?(A.total-leftNow())/60:0,min=Math.floor(t.min+live),g=S.set.goal,pct=Math.min(100,Math.round(100*(t.min+live)/g)),s=streak();
   const msg=pct>=100?"¡Objetivo de hoy cumplido! Lo que hagas ahora es un extra 🌟":pct>=75?"¡Casi lo tienes! Un último empujón 💪":pct>=50?"¡Ya has pasado la mitad de hoy! 🔥":pct>=25?"¡Muy buen comienzo, sigue así! ✨":MSG0[Math.floor(new Date().getMinutes()/20)%3];
-  $("#today").innerHTML=`<div class="topic-h"><h2 style="margin:0">Tu sesión de hoy</h2><span class="tag">🔥 racha: ${s} ${s===1?"día":"días"}</span></div>
+  $("#todayInfo").innerHTML=`<div class="topic-h"><h2 style="margin:0">Tu sesión de hoy</h2><span class="tag">🔥 racha: ${s} ${s===1?"día":"días"}</span></div>
   <div class="bar lg" style="margin:10px 0"><i style="width:${pct}%"></i></div>
   <div><span class="stat">⏱ <b>${min}</b> / ${g} min</span><span class="stat">✅ <b>${t.parts}</b> ${t.parts===1?"parte":"partes"}</span><span class="stat">🔁 <b>${t.ses}</b> ${t.ses===1?"sesión":"sesiones"}</span><span class="stat">⭐ <b>${t.xp}</b> XP hoy</span></div>
   <p class="sub" style="margin:6px 0 0">${msg}</p>`}
@@ -412,7 +491,7 @@ function summary(){
   const t=today(),box=$("#introBox"),pct=Math.min(100,Math.round(100*t.min/S.set.goal));
   box.innerHTML=`<h1>🏁 Resumen de hoy</h1><p class="big-msg">${rnd(CIERRE)}</p>
    <div class="bar lg"><i style="width:${pct}%"></i></div><p class="tag">${Math.round(t.min)} de ${S.set.goal} min de tu objetivo (${pct}%)</p>
-   <div><span class="stat">⏱ <b>${Math.round(t.min)}</b> min</span><span class="stat">✅ <b>${t.parts}</b> partes</span><span class="stat">🔁 <b>${t.ses}</b> sesiones</span><span class="stat">⭐ <b>${t.xp}</b> XP</span><span class="stat">🔥 <b>${streak()}</b> días seguidos</span><span class="stat">Nivel <b>${lvl()}</b></span></div>
+   <div><span class="stat">⏱ <b>${Math.round(t.min)}</b> min</span><span class="stat">✅ <b>${t.parts}</b> partes</span><span class="stat">🔁 <b>${t.ses}</b> sesiones</span><span class="stat">⭐ <b>${t.xp}</b> XP</span><span class="stat">🔥 <b>${streak()}</b> días seguidos</span><span class="stat">Nivel <b>${lvl()}</b></span><span class="stat">🌻 ${STAGES[stageOf(S.sun.g)][0]}</span></div>
    ${t.list&&t.list.length?`<h3 style="margin:12px 0 4px">Has completado hoy</h3>`+t.list.map(n=>`<div class="chk" style="cursor:default">✅ ${esc(n)}</div>`).join(""):""}
    <div class="row" style="margin-top:14px"><button class="b g" id="sClose">Cerrar</button><button class="b ok grow" id="sMore">▶ Seguir estudiando</button></div>`;
   $("#intro").classList.add("show");if(pct>=100||t.parts>0){fanfare(pct>=100);confetti(pct>=100?70:30)}
@@ -498,7 +577,7 @@ $("#rinadd").onclick=()=>{const m=+$("#rin").value||1,t=$("#rtxt").value.trim()|
 function prog(){
   $("#progSubj").innerHTML=S.subjects.map(s=>{const ps=s.topics.flatMap(t=>t.parts),d=ps.filter(p=>p.d).length,pct=ps.length?Math.round(100*d/ps.length):0;return `<div class="topic-h"><b>${esc(s.n)}</b><span class="tag">${d}/${ps.length} partes · ${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div>`}).join("")||"<p class='sub'>Aún no hay asignaturas.</p>";
   $("#badges").innerHTML=badges.map(b=>`<span class="badge ${b.ok()?"":"lock"}">${b.t}</span>`).join("")+`<p class="sub" style="margin-top:8px">Total: ${S.mins} min de foco, ${S.done} partes hechas.</p>`;
-  $("#rewards").innerHTML=[...S.rewards].sort((a,b)=>a.xp-b.xp).map(r=>{const got=S.xp>=r.xp;return `<div class="topic" style="${got?"background:#effaf4":""}"><div class="row"><span>${got?"🎁 ¡Conseguido!":"🔒"}</span><input class="grow" data-rt="${r.id}" value="${esc(r.t)}" aria-label="Premio">${stepper("data-rs",r.id,0,r.xp+" XP")}<button class="i" data-rdel="${r.id}" title="Quitar premio">🗑</button></div><div class="bar"><i style="width:${Math.min(100,100*S.xp/r.xp)}%"></i></div><span class="tag">${Math.min(S.xp,r.xp)}/${r.xp} XP</span></div>`}).join("")+`<div class="topic"><b>➕ Añadir un premio</b><div class="row" style="margin-top:8px"><input class="grow" id="nrt" placeholder="Ej.: Una hora de videojuegos"><select id="nrx">${[50,100,150,200,300,500,750,1000].map(x=>`<option ${x===150?"selected":""} value="${x}">${x} XP</option>`).join("")}</select><button class="b" id="nradd">Añadir</button></div><p class="tag" style="margin:6px 0 0">Ganas unos 25 XP por cada sesión de 25 min y 20 XP por cada parte terminada.</p></div>`;
+  $("#rewards").innerHTML=[...S.rewards].sort((a,b)=>a.xp-b.xp).map(r=>{const got=S.xp>=r.xp;return `<div class="topic" style="${got?"background:var(--okbg)":""}"><div class="row"><span>${got?"🎁 ¡Conseguido!":"🔒"}</span><input class="grow" data-rt="${r.id}" value="${esc(r.t)}" aria-label="Premio">${stepper("data-rs",r.id,0,r.xp+" XP")}<button class="i" data-rdel="${r.id}" title="Quitar premio">🗑</button></div><div class="bar"><i style="width:${Math.min(100,100*S.xp/r.xp)}%"></i></div><span class="tag">${Math.min(S.xp,r.xp)}/${r.xp} XP</span></div>`}).join("")+`<div class="topic"><b>➕ Añadir un premio</b><div class="row" style="margin-top:8px"><input class="grow" id="nrt" placeholder="Ej.: Una hora de videojuegos"><select id="nrx">${[50,100,150,200,300,500,750,1000].map(x=>`<option ${x===150?"selected":""} value="${x}">${x} XP</option>`).join("")}</select><button class="b" id="nradd">Añadir</button></div><p class="tag" style="margin:6px 0 0">Ganas unos 25 XP por cada sesión de 25 min y 20 XP por cada parte terminada.</p></div>`;
   document.querySelectorAll("[data-rt]").forEach(i=>i.onchange=()=>{const r=S.rewards.find(r=>r.id===i.dataset.rt);if(r){r.t=i.value.trim()||r.t;save();prog()}});
   document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{const r=S.rewards.find(r=>r.id===b.dataset.rs);if(r){r.xp=Math.min(5000,Math.max(50,r.xp+(+b.dataset.d)*50));save();prog()}});
   document.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=()=>{const r=S.rewards.find(r=>r.id===b.dataset.rdel);ask("¿Quitar este premio?","«"+r.t+"»",null,()=>{S.rewards=S.rewards.filter(x=>x.id!==r.id);save();prog()})});
@@ -517,7 +596,7 @@ const fechaBk=ms=>{const d=new Date(ms);return d.toLocaleDateString("es-ES",{wee
 async function bk(){if(!API||!API.backups)return;$("#bkopen").style.display="";$("#bkopen").onclick=()=>API.openBackups();
   const l=await API.backups();$("#bk").innerHTML=l.length?`<div style="max-height:300px;overflow:auto">`+l.map(c=>`<div class="rem"><span class="grow">${c.kind==="diario"?"📅 Copia del día":"🕒 Antes de un cambio"} · ${fechaBk(c.ms)}</span><button class="i" data-rst="${c.name}">Restaurar</button></div>`).join("")+`</div>`:'<p class="sub">Aún no hay copias: se crean al cambiar algo.</p>';
   document.querySelectorAll("[data-rst]").forEach(b=>b.onclick=()=>ask("¿Restaurar esta copia?","Se volverá a como estaba el "+fechaBk(l.find(c=>c.name===b.dataset.rst).ms)+". Lo de ahora también queda guardado como copia.","Sí, restaurar",async()=>{const ok=await API.restore(b.dataset.rst);if(ok)location.reload();else toast("No se pudo restaurar esa copia")}))}
-function go(v){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));["foco","temas","rec","prog","aj"].forEach(k=>$("#v-"+k).hidden=k!==v);if(v==="prog")prog();if(v==="aj")bk();window.scrollTo(0,0)}
+function go(v){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));["foco","temas","sun","rec","prog","aj"].forEach(k=>$("#v-"+k).hidden=k!==v);if(v==="sun")renderSun();if(v==="prog")prog();if(v==="aj")bk();window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.addEventListener("click",()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},{once:true});
 if(API&&API.onUpdate)API.onUpdate(s=>{
@@ -528,7 +607,7 @@ if(API&&API.onUpdate)API.onUpdate(s=>{
   else if(s.tipo==="descargando"){$("#updT").textContent="⬇️ Descargando… "+s.porcentaje+"%";$("#updS").textContent="No cierres la app."}
   else if(s.tipo==="instalando"){$("#updT").textContent="✅ Instalando y reiniciando…";$("#updS").textContent="La app se abrirá sola."}
   else{$("#updT").textContent="No se pudo actualizar";$("#updS").textContent="Se volverá a intentar en un rato.";btn("Vale",()=>{box.style.display="none"},"g")}});
-head();ui();temas();rr();pk();rq();
+applyTheme();checkSun();head();ui();temas();rr();pk();rq();
 if(S.set.intro&&pendingTopics().length)setTimeout(()=>{if(!A)intro()},700);
 </script>
 </body>
