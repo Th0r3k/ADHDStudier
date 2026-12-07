@@ -14,6 +14,8 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Probar que la app arranca y funciona
+        run: npm test
       - name: Subir versión automáticamente
         shell: bash
         run: npm version 0.1.${{ github.run_number }} --no-git-tag-version

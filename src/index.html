@@ -59,6 +59,15 @@ svg.ring{width:230px;height:230px}
 .badge.lock{background:#f0efea;border-color:var(--line);color:var(--mute);filter:grayscale(1)}
 .set{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}
 .set input[type=number]{width:80px}
+.stp{display:inline-flex;align-items:center;gap:4px;background:#eef1f8;border-radius:12px;padding:3px}
+.stp button{border:0;background:#fff;border-radius:9px;width:34px;height:34px;font-size:20px;cursor:pointer;color:var(--acc);font-weight:700}
+.stp button:hover{background:var(--acc);color:#fff}
+.stp b{min-width:78px;text-align:center;font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 13px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.addp{margin-top:10px;background:#fff;border:1px dashed var(--acc);border-radius:12px;padding:8px 12px}
+.addp summary{cursor:pointer;color:var(--acc);font-weight:600}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:26px}
 .rem{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 </style>
@@ -154,10 +163,10 @@ svg.ring{width:230px;height:230px}
     <h2>Tiempos programados</h2>
     <p class="sub">La app encadena foco y descansos sola.</p>
     <div class="set">
-      <label>Foco máximo por sesión (min)</label><input type="number" data-k="focus" min="1">
-      <label>Descanso corto (min)</label><input type="number" data-k="short" min="1">
-      <label>Descanso largo (min)</label><input type="number" data-k="long" min="1">
-      <label>Descanso largo cada (sesiones)</label><input type="number" data-k="every" min="2">
+      <label>Foco máximo por sesión (min)</label><span data-sk="focus" data-min="5" data-max="90" data-step="5" data-suf="min"></span>
+      <label>Descanso corto (min)</label><span data-sk="short" data-min="1" data-max="30" data-step="1" data-suf="min"></span>
+      <label>Descanso largo (min)</label><span data-sk="long" data-min="5" data-max="60" data-step="5" data-suf="min"></span>
+      <label>Descanso largo cada (sesiones)</label><span data-sk="every" data-min="2" data-max="8" data-step="1" data-suf="sesiones"></span>
     </div>
   </div>
   <div class="card">
@@ -167,7 +176,7 @@ svg.ring{width:230px;height:230px}
       <label>Aviso cuando quede 1 min</label><input type="checkbox" data-k="w1">
       <label>Alarma fuerte al terminar foco</label><input type="checkbox" data-k="aend">
       <label>Alarma fuerte al terminar descanso</label><input type="checkbox" data-k="abreak">
-      <label>Pregunta «¿sigues con ello?» cada (min, 0 = no)</label><input type="number" data-k="checkin" min="0">
+      <label>Pregunta «¿sigues con ello?» cada (No = nunca)</label><span data-sk="checkin" data-min="0" data-max="60" data-step="5" data-suf="min"></span>
       <label>Sonido activado</label><input type="checkbox" data-k="sound">
     </div>
     <div class="row" style="margin-top:12px"><button class="b g" id="testAlarm">🔊 Probar alarma</button></div>
@@ -187,6 +196,7 @@ svg.ring{width:230px;height:230px}
 <script>
 const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
+const defRewards=()=>[{id:uid(),xp:100,t:"Un capítulo de una serie"},{id:uid(),xp:300,t:"Salir a dar una vuelta"},{id:uid(),xp:600,t:"Pedir tu comida favorita"}];
 const defSet={focus:25,short:5,long:15,every:4,w5:true,w1:true,aend:true,abreak:true,checkin:10,sound:true};
 const demo=()=>({xp:0,streak:1,done:0,mins:0,sessions:0,park:[],rems:[],
  subjects:[{id:uid(),n:"Historia",topics:[{id:uid(),n:"Tema 3: La Edad Media",open:true,parts:[
@@ -201,7 +211,6 @@ if(!S.rewards)S.rewards=defRewards();
 const lvl=()=>1+Math.floor(S.xp/100);
 const allParts=()=>S.subjects.flatMap(s=>s.topics.flatMap(t=>t.parts.map(p=>({s,t,p}))));
 const find=id=>allParts().find(x=>x.p.id===id);
-const defRewards=()=>[{id:uid(),xp:100,t:"Un capítulo de una serie"},{id:uid(),xp:300,t:"Salir a dar una vuelta"},{id:uid(),xp:600,t:"Pedir tu comida favorita"}];
 const badges=[{t:"🌱 Primera parte",ok:()=>S.done>=1},{t:"🏅 5 partes hechas",ok:()=>S.done>=5},{t:"⏱️ 1 hora de foco",ok:()=>S.mins>=60},{t:"🔁 4 sesiones",ok:()=>S.sessions>=4},{t:"🚀 Nivel 3",ok:()=>lvl()>=3}];
 
 /* ---------- sonido y avisos ---------- */
@@ -302,6 +311,12 @@ function ui(){
   draw();temas()}
 
 /* ---------- temas ---------- */
+const fmtM=m=>m>=60?(Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"")):m+" min";
+const stepper=(attr,id,m,txt)=>`<span class="stp"><button type="button" ${attr}="${id}" data-d="-1" aria-label="Menos">−</button><b>${txt||fmtM(m)}</b><button type="button" ${attr}="${id}" data-d="1" aria-label="Más">+</button></span>`;
+const TIMES=[10,15,20,25,30,45,60],IDEAS=[["📖 Leer",20],["🗒 Esquema",25],["✏️ Ejercicios",30],["📝 Resumir",15],["🔁 Repasar",15],["🧠 Memorizar",20]];
+const OPEN=new Set(),DRAFT={};
+const draft=tid=>DRAFT[tid]||(DRAFT[tid]={m:20});
+const nextStep=(m,d)=>Math.min(180,Math.max(5,m+d*5));
 function totalMin(parts){return parts.reduce((a,p)=>a+p.m,0)}
 function temas(){
   $("#subjects").innerHTML=S.subjects.map(s=>`<div class="card"><div class="subj"><div class="topic-h"><h2>${esc(s.n)}</h2><button class="i" data-delsubj="${s.id}">🗑</button></div></div>
@@ -311,13 +326,15 @@ function temas(){
     ${t.parts.map(p=>`<div class="part ${p.d?"done":""} ${A&&A.pid===p.id?"cur":""}">
       <input type="checkbox" data-chk="${p.id}" ${p.d?"checked":""}>
       <input class="n pn" data-pn="${p.id}" value="${esc(p.n)}" aria-label="Nombre de la parte">${p.sp>=1?`<span class="tag">(${Math.round(p.sp)} min usados)</span>`:""}
-      <input class="mm" type="number" min="1" value="${p.m}" data-m="${p.id}" title="Minutos orientativos"><span class="tag">min</span>
+      ${stepper("data-pm",p.id,p.m)}
       ${p.d?"":`<button class="i" data-play="${p.id}" title="Empezar con temporizador">▶ ⏱</button>`}
       <button class="i" data-delp="${p.id}">✖</button></div>`).join("")}
-    <details style="margin-top:8px"><summary class="tag" style="cursor:pointer">➕ Añadir partes</summary>
-      <p class="sub">Una por línea. Añade <b>| minutos</b> si quieres (ej.: <i>Leer apartado 1 | 20</i>). Si no, serán 15 min.</p>
-      <textarea data-ta="${t.id}" placeholder="Leer apartado 1 | 20&#10;Hacer esquema | 25"></textarea>
-      <button class="b g" data-addp="${t.id}" style="margin-top:6px">Añadir</button></details>
+    <details class="addp" data-det="${t.id}" ${OPEN.has(t.id)?"open":""}><summary>➕ Añadir una parte</summary>
+      <p class="tag" style="margin:8px 0 0">Elige una idea o escribe el nombre:</p>
+      <div class="chips">${IDEAS.map(([n,m])=>`<button type="button" class="chip" data-idea="${t.id}" data-in="${n.replace(/^\S+\s+/,"")}" data-im="${m}">${n}</button>`).join("")}</div>
+      <div class="row"><input class="grow" data-apn="${t.id}" placeholder="Nombre de la parte (ej.: Leer apartado 3)">${stepper("data-dm",t.id,draft(t.id).m)}</div>
+      <div class="chips" data-tc="${t.id}">${TIMES.map(x=>`<button type="button" class="chip ${draft(t.id).m===x?"on":""}" data-dt="${t.id}" data-v="${x}">${fmtM(x)}</button>`).join("")}</div>
+      <button type="button" class="b" data-addp="${t.id}">Añadir a la lista</button></details>
    </div>`}).join("")}
    <div class="row" style="margin-top:8px"><input class="grow" data-nt="${s.id}" placeholder="Nuevo tema (ej.: Tema 4)"><button class="b g" data-addt="${s.id}">Añadir tema</button></div></div>`).join("");
   document.querySelectorAll("[data-chk]").forEach(c=>c.onchange=()=>{const x=find(c.dataset.chk);if(c.checked){finishPart(x.p.id)}else{x.p.d=false;S.done=Math.max(0,S.done-1);save()}temas();prog()});
@@ -325,14 +342,22 @@ function temas(){
   document.querySelectorAll("[data-pn]").forEach(i=>i.onchange=()=>{const x=find(i.dataset.pn);if(x&&i.value.trim()){x.p.n=i.value.trim();save()}});
   document.querySelectorAll("[data-dup]").forEach(b=>b.onclick=()=>{for(const s of S.subjects){const k=s.topics.findIndex(t=>t.id===b.dataset.dup);if(k<0)continue;const t=s.topics[k];
     s.topics.splice(k+1,0,{id:uid(),n:t.n+" (copia)",parts:t.parts.map(p=>({id:uid(),n:p.n,m:p.m,sp:0,d:false}))});save();temas();toast("Tema duplicado. Cambia el nombre y lo que quieras");break}});
-  document.querySelectorAll("[data-m]").forEach(c=>c.onchange=()=>{find(c.dataset.m).p.m=Math.max(1,+c.value||1);save();temas()});
+  document.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const x=find(b.dataset.pm);x.p.m=nextStep(x.p.m,+b.dataset.d);save();temas()});
+  document.querySelectorAll("[data-det]").forEach(d=>d.ontoggle=()=>{d.open?OPEN.add(d.dataset.det):OPEN.delete(d.dataset.det)});
+  const setDraft=(tid,m)=>{draft(tid).m=m;const det=document.querySelector(`[data-det="${tid}"]`);det.querySelector(".stp b").textContent=fmtM(m);det.querySelectorAll(`[data-dt]`).forEach(c=>c.classList.toggle("on",+c.dataset.v===m))};
+  document.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>setDraft(b.dataset.dm,nextStep(draft(b.dataset.dm).m,+b.dataset.d)));
+  document.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>setDraft(b.dataset.dt,+b.dataset.v));
+  document.querySelectorAll("[data-idea]").forEach(b=>b.onclick=()=>{document.querySelector(`[data-apn="${b.dataset.idea}"]`).value=b.dataset.in+" ";document.querySelector(`[data-apn="${b.dataset.idea}"]`).focus();setDraft(b.dataset.idea,+b.dataset.im)});
   document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>startPart(b.dataset.play));
   document.querySelectorAll("[data-delp]").forEach(b=>b.onclick=()=>{const x=find(b.dataset.delp);x.t.parts=x.t.parts.filter(p=>p.id!==b.dataset.delp);save();temas()});
   document.querySelectorAll("[data-deltopic]").forEach(b=>b.onclick=()=>{S.subjects.forEach(s=>s.topics=s.topics.filter(t=>t.id!==b.dataset.deltopic));save();temas()});
   document.querySelectorAll("[data-delsubj]").forEach(b=>b.onclick=()=>{S.subjects=S.subjects.filter(s=>s.id!==b.dataset.delsubj);save();temas()});
-  document.querySelectorAll("[data-addp]").forEach(b=>b.onclick=()=>{const t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===b.dataset.addp),ta=document.querySelector(`[data-ta="${t.id}"]`);
-    ta.value.split("\n").map(l=>l.trim()).filter(Boolean).forEach(l=>{const [n,m]=l.split("|");t.parts.push({id:uid(),n:n.trim(),m:Math.max(1,parseInt(m)||15),sp:0,d:false})});save();temas()});
+  const addPart=tid=>{const t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===tid),i=document.querySelector(`[data-apn="${tid}"]`),n=i.value.trim();if(!n){toast("Escribe el nombre de la parte");i.focus();return}
+    t.parts.push({id:uid(),n,m:draft(tid).m,sp:0,d:false});OPEN.add(tid);save();temas();document.querySelector(`[data-apn="${tid}"]`).focus()};
+  document.querySelectorAll("[data-addp]").forEach(b=>b.onclick=()=>addPart(b.dataset.addp));
+  document.querySelectorAll("[data-apn]").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")addPart(i.dataset.apn)});
   document.querySelectorAll("[data-addt]").forEach(b=>b.onclick=()=>{const s=S.subjects.find(s=>s.id===b.dataset.addt),i=document.querySelector(`[data-nt="${s.id}"]`);if(!i.value.trim())return;s.topics.push({id:uid(),n:i.value.trim(),parts:[]});save();temas()});
+  $("#rand").style.display=S.subjects.some(s=>s.topics.some(t=>t.parts.some(p=>!p.d)))?"":"none";
 }
 $("#addSubj").onclick=()=>{const v=$("#newSubj").value.trim();if(!v)return;S.subjects.push({id:uid(),n:v,topics:[]});$("#newSubj").value="";save();temas()};
 
@@ -346,15 +371,17 @@ $("#rinadd").onclick=()=>{const m=+$("#rin").value||1,t=$("#rtxt").value.trim()|
 function prog(){
   $("#progSubj").innerHTML=S.subjects.map(s=>{const ps=s.topics.flatMap(t=>t.parts),d=ps.filter(p=>p.d).length,pct=ps.length?Math.round(100*d/ps.length):0;return `<div class="topic-h"><b>${esc(s.n)}</b><span class="tag">${d}/${ps.length} partes · ${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div>`}).join("")||"<p class='sub'>Aún no hay asignaturas.</p>";
   $("#badges").innerHTML=badges.map(b=>`<span class="badge ${b.ok()?"":"lock"}">${b.t}</span>`).join("")+`<p class="sub" style="margin-top:8px">Total: ${S.mins} min de foco, ${S.done} partes hechas.</p>`;
-  $("#rewards").innerHTML=[...S.rewards].sort((a,b)=>a.xp-b.xp).map(r=>{const got=S.xp>=r.xp;return `<div class="topic" style="${got?"background:#effaf4":""}"><div class="row"><span>${got?"🎁 ¡Conseguido!":"🔒"}</span><input class="grow" data-rt="${r.id}" value="${esc(r.t)}" aria-label="Premio"><input class="mm" type="number" min="10" step="10" data-rx="${r.id}" value="${r.xp}" aria-label="XP necesarios" style="width:84px"><span class="tag">XP</span><button class="i" data-rdel="${r.id}" title="Quitar premio">🗑</button></div><div class="bar"><i style="width:${Math.min(100,100*S.xp/r.xp)}%"></i></div><span class="tag">${Math.min(S.xp,r.xp)}/${r.xp} XP</span></div>`}).join("")+`<div class="topic"><b>➕ Añadir un premio</b><div class="row" style="margin-top:8px"><input class="grow" id="nrt" placeholder="Ej.: Una hora de videojuegos"><input id="nrx" type="number" min="10" step="10" value="150" style="width:84px"><span class="tag">XP</span><button class="b" id="nradd">Añadir</button></div><p class="tag" style="margin:6px 0 0">Ganas unos 25 XP por cada sesión de 25 min y 20 XP por cada parte terminada.</p></div>`;
+  $("#rewards").innerHTML=[...S.rewards].sort((a,b)=>a.xp-b.xp).map(r=>{const got=S.xp>=r.xp;return `<div class="topic" style="${got?"background:#effaf4":""}"><div class="row"><span>${got?"🎁 ¡Conseguido!":"🔒"}</span><input class="grow" data-rt="${r.id}" value="${esc(r.t)}" aria-label="Premio">${stepper("data-rs",r.id,0,r.xp+" XP")}<button class="i" data-rdel="${r.id}" title="Quitar premio">🗑</button></div><div class="bar"><i style="width:${Math.min(100,100*S.xp/r.xp)}%"></i></div><span class="tag">${Math.min(S.xp,r.xp)}/${r.xp} XP</span></div>`}).join("")+`<div class="topic"><b>➕ Añadir un premio</b><div class="row" style="margin-top:8px"><input class="grow" id="nrt" placeholder="Ej.: Una hora de videojuegos"><select id="nrx">${[50,100,150,200,300,500,750,1000].map(x=>`<option ${x===150?"selected":""} value="${x}">${x} XP</option>`).join("")}</select><button class="b" id="nradd">Añadir</button></div><p class="tag" style="margin:6px 0 0">Ganas unos 25 XP por cada sesión de 25 min y 20 XP por cada parte terminada.</p></div>`;
   document.querySelectorAll("[data-rt]").forEach(i=>i.onchange=()=>{const r=S.rewards.find(r=>r.id===i.dataset.rt);if(r){r.t=i.value.trim()||r.t;save();prog()}});
-  document.querySelectorAll("[data-rx]").forEach(i=>i.onchange=()=>{const r=S.rewards.find(r=>r.id===i.dataset.rx);if(r){r.xp=Math.max(10,+i.value||10);save();prog()}});
+  document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{const r=S.rewards.find(r=>r.id===b.dataset.rs);if(r){r.xp=Math.min(5000,Math.max(50,r.xp+(+b.dataset.d)*50));save();prog()}});
   document.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=()=>{S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rdel);save();prog()});
   $("#nradd").onclick=()=>{const t=$("#nrt").value.trim();if(!t){toast("Escribe cuál es el premio");return}S.rewards.push({id:uid(),t,xp:Math.max(10,+$("#nrx").value||10)});save();prog();toast("Premio añadido 🎁")}}
 
 /* ---------- ajustes, parking, nav ---------- */
-document.querySelectorAll("[data-k]").forEach(i=>{const k=i.dataset.k;if(i.type==="checkbox")i.checked=!!S.set[k];else i.value=S.set[k];
-  i.onchange=()=>{S.set[k]=i.type==="checkbox"?i.checked:Math.max(k==="checkin"?0:1,+i.value||1);save();if(!A)draw();ui()}});
+document.querySelectorAll("input[data-k]").forEach(i=>{const k=i.dataset.k;i.checked=!!S.set[k];i.onchange=()=>{S.set[k]=i.checked;save();ui()}});
+function setUi(){document.querySelectorAll("[data-sk]").forEach(e=>{const k=e.dataset.sk,v=S.set[k];e.innerHTML=`<span class="stp"><button type="button" data-sd="-1" aria-label="Menos">−</button><b>${v===0?"No":v+" "+e.dataset.suf}</b><button type="button" data-sd="1" aria-label="Más">+</button></span>`;
+  e.querySelectorAll("[data-sd]").forEach(b=>b.onclick=()=>{S.set[k]=Math.min(+e.dataset.max,Math.max(+e.dataset.min,v+(+b.dataset.sd)*(+e.dataset.step)));save();setUi();if(!A)draw();ui()})})}
+setUi();
 $("#testAlarm").onclick=()=>alarm("🔔 Así sonará la alarma",[{t:"Vale, la oigo"}]);
 $("#park").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim()){S.park.push(e.target.value.trim());e.target.value="";save();pk()}});
 function pk(){$("#parkList").innerHTML=S.park.map((p,i)=>`<div class="rem"><span class="grow">${esc(p)}</span><button class="i" data-pk="${i}">✖</button></div>`).join("");document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{S.park.splice(+b.dataset.pk,1);save();pk()})}

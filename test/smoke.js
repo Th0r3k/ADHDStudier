@@ -1,0 +1,19 @@
+const {JSDOM}=require("jsdom");const fs=require("fs");
+const html=fs.readFileSync(require("path").join(__dirname,"..","src","index.html"),"utf8");
+const d=new JSDOM(html,{runScripts:"dangerously",pretendToBeVisual:true,url:"http://localhost/"});
+const w=d.window,D=w.document;const errs=[];w.addEventListener("error",e=>errs.push(e.message));
+const q=s=>D.querySelector(s),qa=s=>[...D.querySelectorAll(s)];
+setTimeout(()=>{
+ console.log("rand visible:",q("#rand").style.display!=="none");
+ console.log("part steppers:",qa("[data-pm]").length,"settings:",qa("[data-sk]").length, "textareas:",qa("textarea").length);
+ qa("[data-pm]")[1].click();console.log("first part min after +:",qa(".part .stp b")[0].textContent);
+ const tid=q("[data-det]").dataset.det;
+ q(`[data-idea="${tid}"]`).click();console.log("name prefilled:",JSON.stringify(q(`[data-apn="${tid}"]`).value));
+ q(`[data-dt="${tid}"][data-v="45"]`).click();console.log("draft label:",q(".addp .stp b").textContent);
+ q(`[data-apn="${tid}"]`).value="Leer apartado 9";q(`[data-addp="${tid}"]`).click();
+ console.log("added:",qa("[data-pn]").some(i=>i.value==="Leer apartado 9"),"open kept:",q(`[data-det="${tid}"]`).open);
+ q(`[data-dup="${tid}"]`).click();console.log("topics now:",qa("[data-tn]").map(i=>i.value));
+ q('[data-sk="focus"] [data-sd="1"]').click();console.log("focus:",q('[data-sk="focus"] b').textContent);
+ // borrar todo -> random oculto
+ qa("[data-delsubj]").forEach(b=>b.click());console.log("rand visible after delete all:",q("#rand").style.display!=="none");
+ console.log("errors:",errs);process.exit(errs.length||q("#rand").style.display!=="none"?1:0)},300);

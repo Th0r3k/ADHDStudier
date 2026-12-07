@@ -5,7 +5,8 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis --publish never"
+    "dist": "electron-builder --win nsis --publish never",
+    "test": "node test/smoke.js"
   },
   "build": {
     "appId": "com.asier.estudioenpasos",
@@ -44,7 +45,8 @@
   },
   "devDependencies": {
     "electron": "^33.0.0",
-    "electron-builder": "^25.0.0"
+    "electron-builder": "^25.0.0",
+    "jsdom": "^25.0.0"
   },
   "dependencies": {
     "electron-updater": "^6.3.0"
