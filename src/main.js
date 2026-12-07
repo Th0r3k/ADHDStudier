@@ -34,14 +34,39 @@ ipcMain.on("attention", (_e, title) => {
   if (Notification.isSupported()) new Notification({ title: "Estudio en pasos", body: String(title) }).show();
 });
 
+// --- Actualizaciones: se comprueba cada minuto, se avisa y la usuaria decide cuándo instalar ---
+autoUpdater.autoDownload = false;
+autoUpdater.autoInstallOnAppQuit = false;
+let ocupado = false;      // hay un aviso abierto o una descarga en marcha
+let posponerHasta = 0;    // «Más tarde» vuelve a avisar pasados 30 minutos
+const aviso = (estado) => { if (win && !win.isDestroyed()) win.webContents.send("update-state", estado); };
+
+autoUpdater.on("update-available", (info) => {
+  if (Date.now() < posponerHasta) return;
+  ocupado = true;
+  aviso({ tipo: "disponible", version: info.version });
+  if (win) { win.flashFrame(true); win.once("focus", () => win.flashFrame(false)); }
+  if (Notification.isSupported()) new Notification({ title: "Estudio en pasos", body: "Hay una versión nueva. Abre la app para actualizar." }).show();
+});
+autoUpdater.on("download-progress", (p) => aviso({ tipo: "descargando", porcentaje: Math.round(p.percent) }));
+autoUpdater.on("update-downloaded", () => {
+  aviso({ tipo: "instalando" });
+  setTimeout(() => autoUpdater.quitAndInstall(true, true), 1500); // cierra, instala y vuelve a abrir sola
+});
+autoUpdater.on("error", () => { if (ocupado) aviso({ tipo: "error" }); ocupado = false; });
+
+ipcMain.on("update-accept", () => { try { autoUpdater.downloadUpdate().catch(() => { ocupado = false; aviso({ tipo: "error" }); }); } catch {} aviso({ tipo: "descargando", porcentaje: 0 }); });
+ipcMain.on("update-later", () => { ocupado = false; posponerHasta = Date.now() + 30 * 60 * 1000; });
+
 function buscarActualizacion() {
-  try { autoUpdater.checkForUpdatesAndNotify().catch(() => {}); } catch {}
+  if (ocupado) return;
+  try { autoUpdater.checkForUpdates().catch(() => {}); } catch {}
 }
 app.whenReady().then(() => {
   createWindow();
-  if (app.isPackaged) { // solo en la app instalada: se actualiza sola al cerrarla
-    buscarActualizacion();
-    setInterval(buscarActualizacion, 4 * 60 * 60 * 1000);
+  if (app.isPackaged) { // solo en la app instalada
+    setTimeout(buscarActualizacion, 5000);
+    setInterval(buscarActualizacion, 60 * 1000);
   }
 });
 app.on("window-all-closed", () => app.quit());

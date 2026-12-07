@@ -144,7 +144,7 @@ svg.ring{width:230px;height:230px}
 <section id="v-prog" hidden>
   <div class="card"><h2>Por asignatura</h2><div id="progSubj"></div></div>
   <div class="card"><h2>Logros</h2><div id="badges"></div></div>
-  <div class="card"><h2>Mis premios</h2><p class="sub">Premios reales al llegar a cierta cantidad de XP.</p><div id="rewards"></div></div>
+  <div class="card"><h2>Mis premios</h2><p class="sub">Tú eliges qué te quieres ganar. Cambia el texto o los XP, quita los que no te gusten o añade otros.</p><div id="rewards"></div></div>
 </section>
 
 <!-- AJUSTES -->
@@ -175,6 +175,10 @@ svg.ring{width:230px;height:230px}
 <p class="note">Tus datos se guardan en tu ordenador. Las alarmas suenan aunque la ventana esté minimizada.</p>
 </main>
 
+<div id="upd" style="display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#fff;border:2px solid var(--acc);border-radius:18px;padding:18px 22px;box-shadow:0 8px 30px rgba(0,0,0,.2);max-width:92vw;width:440px;text-align:center">
+  <div id="updT" style="font-weight:700;font-size:19px;margin-bottom:6px"></div>
+  <div id="updS" class="tag" style="margin-bottom:12px"></div>
+  <div class="row" id="updB" style="justify-content:center"></div></div>
 <div id="alarm"><h1 id="almT">⏰</h1><div id="almB" class="row" style="justify-content:center"></div></div>
 <div class="toast" id="toast"></div>
 <div class="pop" id="pop"></div>
@@ -192,10 +196,11 @@ let S=demo();
 const API=window.api||null;
 try{const r=API?API.load():localStorage.getItem("estudio2");if(r){S=JSON.parse(r);S.set={...defSet,...S.set}}}catch(e){}
 const save=()=>{try{const j=JSON.stringify(S);API?API.save(j):localStorage.setItem("estudio2",j)}catch(e){}};
+if(!S.rewards)S.rewards=defRewards();
 const lvl=()=>1+Math.floor(S.xp/100);
 const allParts=()=>S.subjects.flatMap(s=>s.topics.flatMap(t=>t.parts.map(p=>({s,t,p}))));
 const find=id=>allParts().find(x=>x.p.id===id);
-const rewards=[{xp:100,t:"Un capítulo de una serie"},{xp:300,t:"Salir a dar una vuelta"},{xp:600,t:"Pedir tu comida favorita"}];
+const defRewards=()=>[{id:uid(),xp:100,t:"Un capítulo de una serie"},{id:uid(),xp:300,t:"Salir a dar una vuelta"},{id:uid(),xp:600,t:"Pedir tu comida favorita"}];
 const badges=[{t:"🌱 Primera parte",ok:()=>S.done>=1},{t:"🏅 5 partes hechas",ok:()=>S.done>=5},{t:"⏱️ 1 hora de foco",ok:()=>S.mins>=60},{t:"🔁 4 sesiones",ok:()=>S.sessions>=4},{t:"🚀 Nivel 3",ok:()=>lvl()>=3}];
 
 /* ---------- sonido y avisos ---------- */
@@ -336,7 +341,11 @@ $("#rinadd").onclick=()=>{const m=+$("#rin").value||1,t=$("#rtxt").value.trim()|
 function prog(){
   $("#progSubj").innerHTML=S.subjects.map(s=>{const ps=s.topics.flatMap(t=>t.parts),d=ps.filter(p=>p.d).length,pct=ps.length?Math.round(100*d/ps.length):0;return `<div class="topic-h"><b>${esc(s.n)}</b><span class="tag">${d}/${ps.length} partes · ${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div>`}).join("")||"<p class='sub'>Aún no hay asignaturas.</p>";
   $("#badges").innerHTML=badges.map(b=>`<span class="badge ${b.ok()?"":"lock"}">${b.t}</span>`).join("")+`<p class="sub" style="margin-top:8px">Total: ${S.mins} min de foco, ${S.done} partes hechas.</p>`;
-  $("#rewards").innerHTML=rewards.map(r=>`<div class="topic-h"><span>${S.xp>=r.xp?"🎁":"🔒"} ${r.t}</span><span class="tag">${Math.min(S.xp,r.xp)}/${r.xp} XP</span></div><div class="bar"><i style="width:${Math.min(100,100*S.xp/r.xp)}%"></i></div>`).join("")}
+  $("#rewards").innerHTML=[...S.rewards].sort((a,b)=>a.xp-b.xp).map(r=>{const got=S.xp>=r.xp;return `<div class="topic" style="${got?"background:#effaf4":""}"><div class="row"><span>${got?"🎁 ¡Conseguido!":"🔒"}</span><input class="grow" data-rt="${r.id}" value="${esc(r.t)}" aria-label="Premio"><input class="mm" type="number" min="10" step="10" data-rx="${r.id}" value="${r.xp}" aria-label="XP necesarios" style="width:84px"><span class="tag">XP</span><button class="i" data-rdel="${r.id}" title="Quitar premio">🗑</button></div><div class="bar"><i style="width:${Math.min(100,100*S.xp/r.xp)}%"></i></div><span class="tag">${Math.min(S.xp,r.xp)}/${r.xp} XP</span></div>`}).join("")+`<div class="topic"><b>➕ Añadir un premio</b><div class="row" style="margin-top:8px"><input class="grow" id="nrt" placeholder="Ej.: Una hora de videojuegos"><input id="nrx" type="number" min="10" step="10" value="150" style="width:84px"><span class="tag">XP</span><button class="b" id="nradd">Añadir</button></div><p class="tag" style="margin:6px 0 0">Ganas unos 25 XP por cada sesión de 25 min y 20 XP por cada parte terminada.</p></div>`;
+  document.querySelectorAll("[data-rt]").forEach(i=>i.onchange=()=>{const r=S.rewards.find(r=>r.id===i.dataset.rt);if(r){r.t=i.value.trim()||r.t;save();prog()}});
+  document.querySelectorAll("[data-rx]").forEach(i=>i.onchange=()=>{const r=S.rewards.find(r=>r.id===i.dataset.rx);if(r){r.xp=Math.max(10,+i.value||10);save();prog()}});
+  document.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=()=>{S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rdel);save();prog()});
+  $("#nradd").onclick=()=>{const t=$("#nrt").value.trim();if(!t){toast("Escribe cuál es el premio");return}S.rewards.push({id:uid(),t,xp:Math.max(10,+$("#nrx").value||10)});save();prog();toast("Premio añadido 🎁")}}
 
 /* ---------- ajustes, parking, nav ---------- */
 document.querySelectorAll("[data-k]").forEach(i=>{const k=i.dataset.k;if(i.type==="checkbox")i.checked=!!S.set[k];else i.value=S.set[k];
@@ -348,6 +357,14 @@ function head(){$("#xp").textContent=S.xp;$("#lvl").textContent=lvl();$("#streak
 function go(v){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));["foco","temas","rec","prog","aj"].forEach(k=>$("#v-"+k).hidden=k!==v);if(v==="prog")prog();window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.addEventListener("click",()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},{once:true});
+if(API&&API.onUpdate)API.onUpdate(s=>{
+  const box=$("#upd"),B=$("#updB");box.style.display="block";B.innerHTML="";
+  const btn=(t,f,c)=>{const e=document.createElement("button");e.className="b "+(c||"");e.textContent=t;e.onclick=f;B.appendChild(e)};
+  if(s.tipo==="disponible"){$("#updT").textContent="🆕 ¡Hay una versión nueva!";$("#updS").textContent="Se descarga y se reinicia sola en un momento. Tus datos se conservan. Mejor si no estás en mitad de una sesión.";
+    btn("Actualizar ahora",()=>API.updateAccept(),"ok");btn("Más tarde",()=>{box.style.display="none";API.updateLater()},"g")}
+  else if(s.tipo==="descargando"){$("#updT").textContent="⬇️ Descargando… "+s.porcentaje+"%";$("#updS").textContent="No cierres la app."}
+  else if(s.tipo==="instalando"){$("#updT").textContent="✅ Instalando y reiniciando…";$("#updS").textContent="La app se abrirá sola."}
+  else{$("#updT").textContent="No se pudo actualizar";$("#updS").textContent="Se volverá a intentar en un rato.";btn("Vale",()=>{box.style.display="none"},"g")}});
 head();ui();temas();rr();pk();rq();
 </script>
 </body>
