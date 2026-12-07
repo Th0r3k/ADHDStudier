@@ -3,7 +3,7 @@ const html=fs.readFileSync(require("path").join(__dirname,"..","src","index.html
 const d=new JSDOM(html,{runScripts:"dangerously",pretendToBeVisual:true,url:"http://localhost/"});
 const w=d.window,D=w.document;const errs=[];w.addEventListener("error",e=>errs.push(e.message));
 const q=s=>D.querySelector(s),qa=s=>[...D.querySelectorAll(s)];
-setTimeout(()=>{
+setTimeout(async()=>{
  console.log("rand visible:",q("#rand").style.display!=="none");
  console.log("part steppers:",qa("[data-pm]").length,"settings:",qa("[data-sk]").length, "textareas:",qa("textarea").length);
  qa("[data-pm]")[1].click();console.log("first part min after +:",qa(".part .stp b")[0].textContent);
@@ -20,6 +20,26 @@ setTimeout(()=>{
  console.log("intro auto:",q("#intro").classList.contains("show"));if(!q("#intro").classList.contains("show"))errs.push("intro no se abre");
  const pickTxt=q("#intro .pick b").textContent;q("#iReroll").click();console.log("reroll:",pickTxt,"->",q("#intro .pick b").textContent);
  q("#iGo").click();console.log("lanzó foco:",q("#curTask").textContent,"| cerrado:",!q("#intro").classList.contains("show"));if(q("#intro").classList.contains("show")||q("#curTask").textContent.startsWith("Elige"))errs.push("iGo");
+ // --- descansos, +tiempo, confirmación, descanso largo ---
+ const W=ms=>new Promise(r=>setTimeout(r,ms)),E=s=>w.eval(s);
+ if(E("A&&A.phase")!=="focus")errs.push("no hay foco activo");
+ const l0=E("leftNow()");q('[data-add="5"]').click();const l1=E("leftNow()");console.log("sumar tiempo:",l0,"->",l1);if(l1-l0<295)errs.push("sumar tiempo");
+ E("A.endAt=Date.now()-1000");await W(700);
+ console.log("tras foco:",E("A&&(A.phase+'/'+A.kind)"),"alarma:",q("#alarm").classList.contains("show"));if(E("A&&A.phase")!=="break")errs.push("no hay descanso");
+ q("#almB button").click();
+ console.log("consejos de descanso:",qa("[data-bt]").length);if(!qa("[data-bt]").length)errs.push("sin consejos");
+ const xp0=E("S.xp");q('[data-bt="0"]').click();if(E("S.xp")!==xp0+2)errs.push("xp consejo");
+ E("A.endAt=Date.now()-1000");await W(700);
+ console.log("fin descanso -> A:",E("A"),"|",q("#almT").textContent);if(E("A")!==null||!q("#alarm").classList.contains("show"))errs.push("sin confirmación");
+ [...qa("#almB button")].find(b=>b.textContent.includes("listo")).click();
+ console.log("tras confirmar:",E("A&&A.phase"));if(E("A&&A.phase")!=="focus")errs.push("no reanuda");
+ E("S.sinceLong=95");E("find(A.pid).t.parts.forEach(p=>{if(p.id!==A.pid)p.d=true})");
+ q("#done").click();console.log("tras terminar tema:",E("A.phase+'/'+A.kind"));if(E("A.kind")!=="long")errs.push("descanso largo");
+ console.log("hoy:",E("JSON.stringify(today())"));
+ // 5 minutos: aviso en sesión larga
+ E("begin('focus',25,'x','y',null)");E("A.endAt=Date.now()+290000");await W(700);console.log("aviso 5 min disparado:",E("!!A.fired.w5"));if(!E("!!A.fired.w5"))errs.push("aviso 5 min");
+ E("A=null;ui()");q("#sum").click();console.log("resumen:",q("#introBox h1").textContent);if(!q("#introBox h1").textContent.includes("Resumen"))errs.push("resumen");
+ q("#sClose").click();
  // borrar todo -> random oculto
  const n0=qa("[data-delsubj]").length;q("[data-delsubj]").click();
  console.log("dialog visible:",q("#dlg").style.display==="flex","still there:",qa("[data-delsubj]").length===n0);if(q("#dlg").style.display!=="flex"||qa("[data-delsubj]").length!==n0)errs.push("confirm1");

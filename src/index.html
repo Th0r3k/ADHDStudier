@@ -78,6 +78,13 @@ svg.ring{width:230px;height:230px}
 #intro .chk{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:16px;cursor:pointer}
 #intro .chk input{width:22px;height:22px}
 #intro .tip{background:#fff7e0;border:1px solid #f3dc9a;border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
+.pop{max-width:90vw;text-align:center}
+.cf{position:fixed;top:-40px;z-index:80;pointer-events:none;font-size:26px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg);opacity:.9}}
+.stat{display:inline-block;background:#eef1f8;border-radius:12px;padding:6px 12px;font-size:15px;margin:3px 6px 3px 0}
+.bar.lg{height:18px}.bar.lg>i{background:linear-gradient(90deg,#3b6ef5,#22a06b)}
+.chk2{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:16px;cursor:pointer}.chk2 input{width:22px;height:22px}
+#breakCard{background:linear-gradient(160deg,#effaf4,#fff);border-color:#bfe5d0}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:26px}
 .rem{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 </style>
@@ -98,6 +105,8 @@ svg.ring{width:230px;height:230px}
 <main>
 <!-- FOCO -->
 <section id="v-foco">
+  <div class="card" id="today"></div>
+  <div class="card" id="breakCard" style="display:none"></div>
   <div class="card">
     <div class="timer">
       <span class="pill" id="subj">Sin tarea elegida</span>
@@ -110,9 +119,13 @@ svg.ring{width:230px;height:230px}
     <div class="row" style="margin-top:10px">
       <button class="b big" id="go">▶ Empezar ahora</button>
     </div>
+    <div class="row" id="plus" style="display:none;justify-content:center;margin-top:8px">
+      <button class="b g" data-add="5">➕ 5 min más</button><button class="b g" data-add="10">➕ 10 min más</button>
+    </div>
     <div class="row" style="margin-top:8px">
       <button class="b g grow" id="rand">🎲 Elige un tema al azar</button>
       <button class="b g grow" id="cheer">✨ Ventana de ánimo</button>
+      <button class="b g grow" id="sum">🏁 Resumen de hoy</button>
       <button class="b g grow" id="done" style="display:none">✔ Terminé esta parte</button>
       <button class="b g grow" id="stop" style="display:none">⏹ Parar</button>
     </div>
@@ -177,7 +190,8 @@ svg.ring{width:230px;height:230px}
       <label>Foco máximo por sesión (min)</label><span data-sk="focus" data-min="5" data-max="90" data-step="5" data-suf="min"></span>
       <label>Descanso corto (min)</label><span data-sk="short" data-min="1" data-max="30" data-step="1" data-suf="min"></span>
       <label>Descanso largo (min)</label><span data-sk="long" data-min="5" data-max="60" data-step="5" data-suf="min"></span>
-      <label>Descanso largo cada (sesiones)</label><span data-sk="every" data-min="2" data-max="8" data-step="1" data-suf="sesiones"></span>
+      <label>Descanso largo tras terminar un tema, cada (min de estudio)</label><span data-sk="longEvery" data-min="30" data-max="180" data-step="15" data-suf="min"></span>
+      <label>Objetivo de estudio de cada día (min)</label><span data-sk="goal" data-min="30" data-max="480" data-step="15" data-suf="min"></span>
     </div>
   </div>
   <div class="card">
@@ -217,7 +231,7 @@ svg.ring{width:230px;height:230px}
 const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
 const defRewards=()=>[{id:uid(),xp:100,t:"Un capítulo de una serie"},{id:uid(),xp:300,t:"Salir a dar una vuelta"},{id:uid(),xp:600,t:"Pedir tu comida favorita"}];
-const defSet={intro:true,focus:25,short:5,long:15,every:4,w5:true,w1:true,aend:true,abreak:true,checkin:10,sound:true};
+const defSet={intro:true,focus:25,short:5,long:10,longEvery:90,goal:120,w5:true,w1:true,aend:true,abreak:true,checkin:10,sound:true};
 const demo=()=>({xp:0,streak:1,done:0,mins:0,sessions:0,park:[],rems:[],
  subjects:[{id:uid(),n:"Historia",topics:[{id:uid(),n:"Tema 3: La Edad Media",open:true,parts:[
   {id:uid(),n:"Leer apartado 1",m:20,sp:0,d:false},{id:uid(),n:"Leer apartado 2",m:20,sp:0,d:false},{id:uid(),n:"Hacer esquema",m:25,sp:0,d:false},{id:uid(),n:"Resumir en 3 frases",m:10,sp:0,d:false}]}]},
@@ -228,7 +242,13 @@ const API=window.api||null;
 try{const r=API?API.load():localStorage.getItem("estudio2");if(r){S=JSON.parse(r);S.set={...defSet,...S.set}}}catch(e){}
 const save=()=>{try{const j=JSON.stringify(S);API?API.save(j):localStorage.setItem("estudio2",j)}catch(e){}};
 if(!S.rewards)S.rewards=defRewards();
+if(S.set.mig!==2){S.set.long=10;S.set.mig=2}
+if(!S.log)S.log={};if(S.sinceLong==null)S.sinceLong=0;
 const lvl=()=>1+Math.floor(S.xp/100);
+const p2=n=>String(n).padStart(2,"0");
+const dayKey=(d=new Date())=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const today=()=>S.log[dayKey()]||(S.log[dayKey()]={min:0,parts:0,xp:0,ses:0,list:[]});
+function streak(){let n=0,d=new Date();const ok=k=>S.log[k]&&S.log[k].min>0;if(!ok(dayKey(d)))d.setDate(d.getDate()-1);while(ok(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
 const allParts=()=>S.subjects.flatMap(s=>s.topics.flatMap(t=>t.parts.map(p=>({s,t,p}))));
 const find=id=>allParts().find(x=>x.p.id===id);
 const badges=[{t:"🌱 Primera parte",ok:()=>S.done>=1},{t:"🏅 5 partes hechas",ok:()=>S.done>=5},{t:"⏱️ 1 hora de foco",ok:()=>S.mins>=60},{t:"🔁 4 sesiones",ok:()=>S.sessions>=4},{t:"🚀 Nivel 3",ok:()=>lvl()>=3}];
@@ -265,10 +285,13 @@ function ask(titulo,sub,si,fn){const d=$("#dlg");$("#dlgT").textContent=titulo;$
   $("#dlgNo").onclick=close;$("#dlgYes").onclick=()=>{close();fn()};d.onclick=e=>{if(e.target===d)close()}}
 const plural=(n,a,b)=>n+" "+(n===1?a:b);
 /* ---------- sonido y avisos ---------- */
-let ac;function beep(f=660,d=.18,v=.18){if(!S.set.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+let ac;function tone(f,d=.18,v=.18,type="square"){if(!S.set.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function beep(f=660,d=.18,v=.18){tone(f,d,v,"square")}
+function fanfare(big){(big?[523,659,784,1047,784,1047,1319]:[659,784,1047]).forEach((f,i)=>setTimeout(()=>tone(f,.24,.2,"triangle"),i*130))}
+function confetti(n=30){const E=["🎉","⭐","✨","🎊","💫","🌟"];for(let i=0;i<n;i++){const e=document.createElement("div");e.className="cf";e.textContent=E[i%E.length];e.style.left=Math.random()*100+"vw";e.style.animationDelay=Math.random()*.8+"s";e.style.fontSize=(18+Math.random()*22)+"px";document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}}
 function chime(){beep(784);setTimeout(()=>beep(988),130);setTimeout(()=>beep(1318),260)}
 function toast(t,ms=3500){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),ms)}
-function pop(t){const p=$("#pop");p.textContent=t;p.classList.add("show");chime();setTimeout(()=>p.classList.remove("show"),1500)}
+function pop(t,ms=1500){const p=$("#pop");p.textContent=t;p.classList.add("show");chime();setTimeout(()=>p.classList.remove("show"),ms)}
 let alarmQ=[],alarmOn=null,alarmTimer=null,titleT=null;const baseTitle=document.title;
 function alarm(title,buttons){if(API)API.attention(title);alarmQ.push({title,buttons});if(!alarmOn)nextAlarm()}
 function nextAlarm(){alarmOn=alarmQ.shift();if(!alarmOn){$("#alarm").classList.remove("show");clearInterval(alarmTimer);clearInterval(titleT);document.title=baseTitle;return}
@@ -276,18 +299,18 @@ function nextAlarm(){alarmOn=alarmQ.shift();if(!alarmOn){$("#alarm").classList.r
  alarmOn.buttons.forEach(x=>{const e=document.createElement("button");e.className="b";e.textContent=x.t;e.onclick=()=>{x.f&&x.f();nextAlarm()};b.appendChild(e)});
  $("#alarm").classList.add("show");clearInterval(alarmTimer);const ring=()=>{beep(880,.25,.3);setTimeout(()=>beep(660,.25,.3),300);setTimeout(()=>beep(880,.25,.3),600)};ring();alarmTimer=setInterval(ring,1800);
  clearInterval(titleT);let f=0;titleT=setInterval(()=>{document.title=(f++%2?"⏰ ":"🔔 ")+alarmOn.title},700)}
-function addXp(n){const b=lvl();S.xp+=n;if(lvl()>b)setTimeout(()=>pop("🎉 ¡Nivel "+lvl()+"!"),1700);save();head()}
+function addXp(n){const b=lvl();S.xp+=n;today().xp+=n;if(lvl()>b)setTimeout(()=>pop("🎉 ¡Nivel "+lvl()+"!"),1700);save();head()}
 
 /* ---------- temporizador principal ---------- */
 let A=null; // {pid,label,sub,phase:'focus'|'break'|'quick',total,endAt,paused,leftP,fired:{},lastCheck}
 const fmt=s=>{s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 const leftNow=()=>A?(A.paused?A.leftP:Math.max(0,Math.ceil((A.endAt-Date.now())/1000))):0;
-function begin(phase,mins,label,sub,pid){A={pid:pid||null,label,sub,phase,total:Math.round(mins*60),endAt:Date.now()+mins*60000,paused:false,leftP:0,fired:{},lastCheck:Date.now()};ui()}
+function begin(phase,mins,label,sub,pid){A={pid:pid||null,label,sub,phase,t0:Math.round(mins*60),total:Math.round(mins*60),endAt:Date.now()+mins*60000,paused:false,leftP:0,fired:{},lastCheck:Date.now()};ui()}
+const partMins=p=>Math.min(Math.max(5,p.m-Math.floor(p.sp)),S.set.focus);
 function startPart(pid){
   const x=find(pid);if(!x)return;
-  const rest=Math.max(5,x.p.m-Math.floor(x.p.sp));
-  const mins=Math.min(rest,S.set.focus);
-  begin("focus",mins,x.p.n,x.s.n+" · "+x.t.n,pid);go("foco");chime()}
+  begin("focus",partMins(x.p),x.p.n,x.s.n+" · "+x.t.n,pid);go("foco");chime();toast("🚀 ¡A por ello! Solo esto, nada más.")}
+function nextAfter(pid){const x=find(pid);const p=x&&x.t.parts.find(p=>!p.d&&p.id!==pid);if(p)return p.id;const y=allParts().find(y=>!y.p.d&&y.p.id!==pid);return y&&y.p.id}
 function nextPart(){const a=allParts().find(x=>!x.p.d);return a&&a.p.id}
 $("#go").onclick=()=>{
   if(!A){const id=nextPart();if(!id){toast("¡No quedan partes! Añade más en Temas");go("temas");return}startPart(id);return}
@@ -299,9 +322,29 @@ $("#rand").onclick=()=>{
   const x=c[Math.floor(Math.random()*c.length)],p=x.t.parts.find(p=>!p.d);
   pop("🎲 "+x.s.n+": "+x.t.n);startPart(p.id)};
 $("#stop").onclick=()=>{if(A&&A.phase==="focus")credit(A.total-leftNow());A=null;ui()};
-$("#done").onclick=()=>{if(A&&A.pid){credit(A.total-leftNow());finishPart(A.pid)}A=null;ui()};
-function credit(sec){if(!A||!A.pid||sec<=0)return;const x=find(A.pid);if(x){x.p.sp+=sec/60;S.mins+=Math.round(sec/60);save()}}
-function finishPart(pid){const x=find(pid);if(!x||x.p.d)return;x.p.d=true;S.done++;addXp(20);pop("✅ +20 XP");save()}
+$("#done").onclick=()=>{if(A&&A.pid){credit(A.total-leftNow());doneAndBreak(A.pid)}};
+function credit(sec){if(!A||!A.pid||sec<=0)return;const x=find(A.pid);if(x){x.p.sp+=sec/60;S.mins+=Math.round(sec/60)}
+  const t=today(),before=t.min;t.min+=sec/60;S.sinceLong=(S.sinceLong||0)+sec/60;
+  const g=S.set.goal;[25,50,75,100].forEach(p=>{const th=g*p/100;if(before<th&&t.min>=th)setTimeout(()=>celebrate(p===100?"meta":"hito",p===100?"🎯 ¡Objetivo de hoy conseguido! "+g+" min de estudio":"✨ "+p+"% de tu objetivo de hoy. ¡Sigue así!"),1200)});
+  save();head()}
+const PRAISE=["¡Parte completada! 💪","¡Bien hecho! Otra menos ✅","¡Eso es! Vas como un tiro 🚀","¡Genial! Se nota el progreso 🌟","¡Imparable! 🔥","¡Qué trabajo tan bueno! 👏"];
+function celebrate(kind,txt){const big=kind==="tema"||kind==="meta";pop(txt,big?3600:2200);confetti(big?90:kind==="hito"?45:28);fanfare(big)}
+function finishPart(pid){const x=find(pid);if(!x||x.p.d)return false;x.p.d=true;S.done++;const t=today();t.parts++;t.list=t.list||[];t.list.push(x.p.n);addXp(20);save();
+  const topicDone=x.t.parts.every(p=>p.d);
+  if(topicDone){addXp(50);celebrate("tema","🏆 ¡Tema completado! «"+x.t.n+"» (+70 XP)")}else celebrate("parte",rnd(PRAISE)+" +20 XP · parte nº "+t.parts+" de hoy");
+  return topicDone}
+const TIPS_BREAK=["💧 Bebe un vaso de agua","🧍 Levántate y estira brazos y espalda","👀 Mira algo lejos por la ventana durante 20 segundos","🌬️ Respira hondo cinco veces, despacio","🚶 Da un paseíto por casa","🍎 Come algo ligero (fruta o frutos secos)","🚻 Ve al baño si lo necesitas","💆 Relaja hombros, cuello y manos","☀️ Abre la ventana: aire fresco y luz","🎶 Escucha una canción que te guste"];
+const pickTips=n=>[...TIPS_BREAK].sort(()=>Math.random()-.5).slice(0,n);
+function startBreak(kind,afterPid){const long=kind==="long",m=long?S.set.long:S.set.short,had=Math.round(S.sinceLong||0);
+  if(long)S.sinceLong=0;
+  begin("break",m,long?"Descanso largo 🧘":"Descanso corto ☕",long?"Te lo has ganado: desconecta de verdad":"Respira, bebe agua y estírate",afterPid);
+  A.kind=kind;A.tips=pickTips(long?5:4);A.tipsDone={};
+  if(long)toast("🎉 Llevas "+had+" min de estudio: descanso largo de "+m+" min");
+  ui();save();return m}
+function doneAndBreak(pid){const topicDone=finishPart(pid);const long=topicDone&&(S.sinceLong||0)>=S.set.longEvery;startBreak(long?"long":"short",nextAfter(pid))}
+function addTime(m){if(!A)return;if(A.paused)A.leftP+=m*60;else A.endAt+=m*60000;A.total+=m*60;const l=leftNow();if(l>300)delete A.fired.w5;if(l>60)delete A.fired.w1;toast("➕ "+m+" min más. ¡Tú puedes!");beep(880,.1,.2);ui()}
+document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addTime(+b.dataset.add));
+$("#sum").onclick=()=>summary();
 document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>quick(+b.dataset.q));
 $("#qgo").onclick=()=>quick(+$("#qmin").value||1);
 let quicks=[];
@@ -309,25 +352,29 @@ function quick(m){quicks.push({id:uid(),m,endAt:Date.now()+m*60000});toast("Temp
 function rq(){$("#quicks").innerHTML=quicks.map(q=>`<div class="rem"><span class="grow">⏱ ${q.m} min</span><b>${fmt(Math.ceil((q.endAt-Date.now())/1000))}</b><button class="i" data-qx="${q.id}">✖</button></div>`).join("");document.querySelectorAll("[data-qx]").forEach(b=>b.onclick=()=>{quicks=quicks.filter(q=>q.id!==b.dataset.qx);rq()})}
 
 function endFocus(){
-  credit(A.total);const pid=A.pid,label=A.label;S.sessions++;addXp(Math.round(A.total/60));
-  const long=S.sessions%S.set.every===0,bm=long?S.set.long:S.set.short;
-  const x=pid&&find(pid);
-  begin("break",bm,(long?"Descanso largo":"Descanso corto")+" 🧘","Levántate, bebe agua, estira",pid);
-  const btns=[{t:"Vale, a descansar"}];
-  if(x&&!x.p.d)btns.push({t:"✔ Ya terminé esta parte",f:()=>{finishPart(pid);ui()}});
-  if(S.set.aend)alarm("⏰ ¡Fin del foco! Descansa "+bm+" min",btns);else chime()}
+  credit(A.total);const pid=A.pid;S.sessions++;today().ses++;addXp(Math.max(1,Math.round(A.total/60)));
+  const x=pid&&find(pid),mins=startBreak("short",pid);
+  const btns=[{t:"Vale, a descansar"},{t:"➕ 5 min más de foco",f:()=>{if(x)begin("focus",5,x.p.n,x.s.n+" · "+x.t.n,pid)}}];
+  if(x&&!x.p.d)btns.push({t:"✔ Ya terminé esta parte",f:()=>doneAndBreak(pid)});
+  fanfare();confetti(20);
+  if(S.set.aend)alarm("⏰ ¡Fin del foco! Descansa "+mins+" min",btns);else chime()}
 function endBreak(){
-  const pid=A.pid;A=null;ui();
-  const x=pid&&find(pid),again=x&&!x.p.d?pid:nextPart();
-  const btns=[{t:"▶ Seguir con el estudio",f:()=>{again?startPart(again):toast("No quedan partes")}},{t:"Cinco minutos más",f:()=>begin("break",5,"Descanso extra","",pid)}];
-  if(S.set.abreak)alarm("🔔 ¡Se acabó el descanso! Vuelve",btns);else chime()}
+  const after=A.pid;A=null;ui();
+  const x=after&&find(after),pid=x&&!x.p.d?after:nextPart(),nx=pid&&find(pid);
+  fanfare(true);confetti(35);
+  if(!S.set.abreak){toast("☕ Descanso terminado. Pulsa «Empezar ahora» cuando estés listo");return}
+  if(nx)alarm("🔔 ¡Descanso terminado! Siguiente: «"+nx.p.n+"» ("+fmtM(partMins(nx.p))+"). ¿Listo?",[
+    {t:"▶ ¡Estoy listo, a por ello!",f:()=>startPart(pid)},
+    {t:"☕ 5 minutos más",f:()=>{startBreak("short",pid);A.total=A.t0=300;A.endAt=Date.now()+300000}},
+    {t:"🏁 Terminar por hoy",f:()=>summary()}]);
+  else alarm("🎉 ¡No quedan partes pendientes! Has terminado todo",[{t:"🏁 Ver mi resumen de hoy",f:()=>summary()},{t:"Cerrar"}])}
 
 setInterval(()=>{
   const now=Date.now();
   if(A&&!A.paused&&A.phase!=="quick"){
     const l=leftNow();
     if(A.phase==="focus"){
-      if(S.set.w5&&!A.fired.w5&&A.total>600&&l<=300&&l>60){A.fired.w5=1;toast("⏳ Quedan 5 minutos");beep(700,.3,.25)}
+      if(S.set.w5&&!A.fired.w5&&A.t0>600&&l<=300&&l>60){A.fired.w5=1;toast("⏳ Quedan 5 minutos");beep(700,.3,.25)}
       if(S.set.w1&&!A.fired.w1&&A.total>120&&l<=60&&l>0){A.fired.w1=1;toast("⏳ Queda 1 minuto, ve cerrando");beep(900,.4,.3)}
       const ci=S.set.checkin*60000;
       if(ci>0&&now-A.lastCheck>=ci&&l>20){A.lastCheck=now;toast("👀 ¿Sigues con «"+A.label+"»? Respira y vuelve.",5000);beep(520,.25,.25);setTimeout(()=>beep(520,.25,.25),300)}
@@ -335,6 +382,7 @@ setInterval(()=>{
     if(l<=0){A.phase==="focus"?endFocus():endBreak()}
   }
   if(A)draw();
+  if(!$("#v-foco").hidden)renderToday();
   // temporizadores rápidos
   quicks=quicks.filter(q=>{if(now>=q.endAt){alarm("⏱ ¡Terminó el temporizador de "+q.m+" min!",[{t:"Vale"}]);return false}return true});
   if(quicks.length&&!$("#v-foco").hidden)rq();
@@ -351,11 +399,36 @@ function draw(){
   const l=A?leftNow():S.set.focus*60,t=A?A.total:S.set.focus*60;
   $("#time").textContent=fmt(l);$("#arc").style.strokeDashoffset=326.7*(1-(t?l/t:1));
   $("#arc").style.stroke=A&&A.phase==="break"?"#22a06b":"#3b6ef5"}
+const MSG0=["¡Empieza y verás cómo se llena la barra!","Un paso pequeño y ya estás en marcha.","Cada minuto cuenta. ¡Vamos!"];
+function renderToday(){
+  const t=today(),live=A&&A.phase==="focus"&&!A.paused?(A.total-leftNow())/60:0,min=Math.floor(t.min+live),g=S.set.goal,pct=Math.min(100,Math.round(100*(t.min+live)/g)),s=streak();
+  const msg=pct>=100?"¡Objetivo de hoy cumplido! Lo que hagas ahora es un extra 🌟":pct>=75?"¡Casi lo tienes! Un último empujón 💪":pct>=50?"¡Ya has pasado la mitad de hoy! 🔥":pct>=25?"¡Muy buen comienzo, sigue así! ✨":MSG0[Math.floor(new Date().getMinutes()/20)%3];
+  $("#today").innerHTML=`<div class="topic-h"><h2 style="margin:0">Tu sesión de hoy</h2><span class="tag">🔥 racha: ${s} ${s===1?"día":"días"}</span></div>
+  <div class="bar lg" style="margin:10px 0"><i style="width:${pct}%"></i></div>
+  <div><span class="stat">⏱ <b>${min}</b> / ${g} min</span><span class="stat">✅ <b>${t.parts}</b> ${t.parts===1?"parte":"partes"}</span><span class="stat">🔁 <b>${t.ses}</b> ${t.ses===1?"sesión":"sesiones"}</span><span class="stat">⭐ <b>${t.xp}</b> XP hoy</span></div>
+  <p class="sub" style="margin:6px 0 0">${msg}</p>`}
+const CIERRE=["Hoy has hecho un trabajo estupendo. Tu yo de mañana te lo agradece.","Cada sesión suma, y hoy has sumado un montón.","Has demostrado que puedes. ¡Descansa con la conciencia tranquila!","Constancia, paso a paso: así se construyen los buenos resultados."];
+function summary(){
+  const t=today(),box=$("#introBox"),pct=Math.min(100,Math.round(100*t.min/S.set.goal));
+  box.innerHTML=`<h1>🏁 Resumen de hoy</h1><p class="big-msg">${rnd(CIERRE)}</p>
+   <div class="bar lg"><i style="width:${pct}%"></i></div><p class="tag">${Math.round(t.min)} de ${S.set.goal} min de tu objetivo (${pct}%)</p>
+   <div><span class="stat">⏱ <b>${Math.round(t.min)}</b> min</span><span class="stat">✅ <b>${t.parts}</b> partes</span><span class="stat">🔁 <b>${t.ses}</b> sesiones</span><span class="stat">⭐ <b>${t.xp}</b> XP</span><span class="stat">🔥 <b>${streak()}</b> días seguidos</span><span class="stat">Nivel <b>${lvl()}</b></span></div>
+   ${t.list&&t.list.length?`<h3 style="margin:12px 0 4px">Has completado hoy</h3>`+t.list.map(n=>`<div class="chk" style="cursor:default">✅ ${esc(n)}</div>`).join(""):""}
+   <div class="row" style="margin-top:14px"><button class="b g" id="sClose">Cerrar</button><button class="b ok grow" id="sMore">▶ Seguir estudiando</button></div>`;
+  $("#intro").classList.add("show");if(pct>=100||t.parts>0){fanfare(pct>=100);confetti(pct>=100?70:30)}
+  $("#sClose").onclick=$("#sMore").onclick=()=>$("#intro").classList.remove("show")}
 function ui(){
   $("#subj").textContent=A?A.sub||"Foco":"Sin tarea elegida";
   $("#curTask").textContent=A?A.label:"Elige una parte en «Temas» o pulsa Empezar";
   $("#phase").textContent=!A?"Listo para empezar":A.paused?"En pausa":A.phase==="focus"?"Enfócate solo en esto":"Descansa, no estudies";
-  $("#cycle").textContent="Sesión "+(S.sessions+1)+" · descanso largo cada "+S.set.every;
+  $("#cycle").textContent="Descanso largo tras terminar un tema ("+Math.round(S.sinceLong||0)+" de "+S.set.longEvery+" min de estudio)";
+  $("#plus").style.display=A?"flex":"none";
+  const bc=$("#breakCard");
+  if(A&&A.phase==="break"){const nx=A.pid&&find(A.pid);bc.style.display="";
+    bc.innerHTML=`<h2>${A.kind==="long"?"🧘 Descanso largo":"☕ Descanso"}: ¡cuídate un poco!</h2><p class="sub">Descansar también es trabajar bien. Marca lo que hagas (+2 XP cada cosa).</p>`+(A.tips||[]).map((t,i)=>`<label class="chk2"><input type="checkbox" data-bt="${i}" ${(A.tipsDone||{})[i]?"checked disabled":""}> ${t}</label>`).join("")+(nx?`<p class="tag" style="margin-top:8px">Después: «${esc(nx.p.n)}» (${fmtM(partMins(nx.p))}). Te preguntaré antes de empezar.</p>`:"");
+    document.querySelectorAll("[data-bt]").forEach(c=>c.onchange=()=>{if(c.checked&&A&&A.tipsDone&&!A.tipsDone[c.dataset.bt]){A.tipsDone[c.dataset.bt]=1;c.disabled=true;addXp(2);beep(988,.12,.2);toast("¡Muy bien! +2 XP 💚")}})}
+  else bc.style.display="none";
+  renderToday();
   $("#go").textContent=!A?"▶ Empezar ahora":A.paused?"▶ Seguir":"⏸ Pausa";
   $("#done").style.display=A&&A.pid&&A.phase==="focus"?"":"none";
   $("#stop").style.display=A?"":"none";
@@ -439,7 +512,7 @@ setUi();
 $("#testAlarm").onclick=()=>alarm("🔔 Así sonará la alarma",[{t:"Vale, la oigo"}]);
 $("#park").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim()){S.park.push(e.target.value.trim());e.target.value="";save();pk()}});
 function pk(){$("#parkList").innerHTML=S.park.map((p,i)=>`<div class="rem"><span class="grow">${esc(p)}</span><button class="i" data-pk="${i}">✖</button></div>`).join("");document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const i=+b.dataset.pk;ask("¿Borrar esta nota?","«"+S.park[i]+"»",null,()=>{S.park.splice(i,1);save();pk()})})}
-function head(){$("#xp").textContent=S.xp;$("#lvl").textContent=lvl();$("#streak").textContent=S.streak;prog()}
+function head(){$("#xp").textContent=S.xp;$("#lvl").textContent=lvl();$("#streak").textContent=streak();prog()}
 const fechaBk=ms=>{const d=new Date(ms);return d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"})+", "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",second:"2-digit"})};
 async function bk(){if(!API||!API.backups)return;$("#bkopen").style.display="";$("#bkopen").onclick=()=>API.openBackups();
   const l=await API.backups();$("#bk").innerHTML=l.length?`<div style="max-height:300px;overflow:auto">`+l.map(c=>`<div class="rem"><span class="grow">${c.kind==="diario"?"📅 Copia del día":"🕒 Antes de un cambio"} · ${fechaBk(c.ms)}</span><button class="i" data-rst="${c.name}">Restaurar</button></div>`).join("")+`</div>`:'<p class="sub">Aún no hay copias: se crean al cambiar algo.</p>';
