@@ -91,6 +91,7 @@ svg.ring{width:230px;height:230px}
       <button class="b big" id="go">▶ Empezar ahora</button>
     </div>
     <div class="row" style="margin-top:8px">
+      <button class="b g grow" id="rand">🎲 Elige un tema al azar</button>
       <button class="b g grow" id="done" style="display:none">✔ Terminé esta parte</button>
       <button class="b g grow" id="stop" style="display:none">⏹ Parar</button>
     </div>
@@ -225,6 +226,12 @@ function nextPart(){const a=allParts().find(x=>!x.p.d);return a&&a.p.id}
 $("#go").onclick=()=>{
   if(!A){const id=nextPart();if(!id){toast("¡No quedan partes! Añade más en Temas");go("temas");return}startPart(id);return}
   if(A.paused){A.endAt=Date.now()+A.leftP*1000;A.paused=false}else{A.leftP=leftNow();A.paused=true}ui()};
+$("#rand").onclick=()=>{
+  if(A){toast("Termina o para lo que estás haciendo antes de cambiar de tema");return}
+  const c=S.subjects.flatMap(s=>s.topics.filter(t=>t.parts.some(p=>!p.d)).map(t=>({s,t})));
+  if(!c.length){toast("No hay temas con partes pendientes. Añade alguno en Temas");go("temas");return}
+  const x=c[Math.floor(Math.random()*c.length)],p=x.t.parts.find(p=>!p.d);
+  pop("🎲 "+x.s.n+": "+x.t.n);startPart(p.id)};
 $("#stop").onclick=()=>{if(A&&A.phase==="focus")credit(A.total-leftNow());A=null;ui()};
 $("#done").onclick=()=>{if(A&&A.pid){credit(A.total-leftNow());finishPart(A.pid)}A=null;ui()};
 function credit(sec){if(!A||!A.pid||sec<=0)return;const x=find(A.pid);if(x){x.p.sp+=sec/60;S.mins+=Math.round(sec/60);save()}}
