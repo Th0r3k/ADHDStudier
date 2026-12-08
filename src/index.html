@@ -101,6 +101,18 @@ svg.ring{width:230px;height:230px}
 #breakCard{background:linear-gradient(160deg,var(--okbg),var(--card));border-color:var(--okline)}
 .docs{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
 .topic.drag{outline:3px dashed var(--acc);outline-offset:3px;background:var(--soft2)}
+body.focus .hide-focus{display:none}
+body.running #panels{display:none}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.ph{margin:0 0 2px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}
+.rowcard{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid var(--line);background:var(--topicbg);border-radius:12px;padding:16px;cursor:pointer;font:inherit;color:var(--ink);transition:transform .1s,border-color .1s}
+.rowcard:hover{border-color:var(--acc);transform:translateY(-1px)}
+.rowcard.empty{border-style:dashed;opacity:.55;cursor:default}.rowcard.empty:hover{border-color:var(--line);transform:none}
+.rowcard.main{border:2px solid var(--acc);background:var(--soft)}
+.rc-main{display:flex;flex-direction:column;gap:4px;min-width:0}.rowcard b{font-size:18px}.rowcard small{color:var(--mute);font-size:14px}
+.pillk{background:var(--ink);color:var(--card);border-radius:8px;padding:7px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+details.park{margin-top:12px}details.park summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:15px}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:26px}
 .rem{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .sway{animation:sway 5s ease-in-out infinite}
@@ -122,51 +134,51 @@ svg.ring{width:230px;height:230px}
     <button data-v="prog">🏆 Progreso</button>
     <button data-v="aj">⚙️ Alarmas</button>
   </nav>
-  <div class="stats"><button class="i" id="palBtn" title="Cambiar el color de la app" aria-label="Cambiar color">🎨</button><button class="i" id="themeBtn" title="Cambiar entre tema claro y oscuro" aria-label="Cambiar tema">🌙</button><span>⭐ <b id="xp">0</b></span><span>Nivel <b id="lvl">1</b></span><span>🔥 <b id="streak">1</b></span></div>
+  <div class="stats"><span>⭐ <b id="xp">0</b></span><span>Nivel <b id="lvl">1</b></span><span>🔥 <b id="streak">1</b></span></div>
 </header>
 
 <main>
 <!-- FOCO -->
 <section id="v-foco">
-  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center"><div id="sunMini" style="width:76px;flex:0 0 76px;cursor:pointer" title="Tu girasol"></div><div class="grow" id="todayInfo"></div></div></div>
+  <div class="card hide-focus"><div class="row" style="flex-wrap:nowrap;align-items:center"><div id="sunMini" style="width:64px;flex:0 0 64px;cursor:pointer" title="Tu girasol"></div><div class="grow" id="todayInfo"></div></div></div>
+  <div class="panels" id="panels">
+    <div class="panel">
+      <h3 class="ph">Estudiar</h3>
+      <button type="button" class="rowcard main" id="btnTemas"></button>
+      <div class="rowcard empty"><span class="rc-main"><b>Vacío</b><small>Sin asignar todavía</small></span><span class="pillk">—</span></div>
+    </div>
+    <div class="panel">
+      <h3 class="ph">Ánimo y balance</h3>
+      <div class="rowcard empty"><span class="rc-main"><b>Vacío</b><small>Sin asignar todavía</small></span><span class="pillk">—</span></div>
+      <div class="rowcard empty"><span class="rc-main"><b>Vacío</b><small>Sin asignar todavía</small></span><span class="pillk">—</span></div>
+    </div>
+  </div>
   <div class="card" id="breakCard" style="display:none"></div>
-  <div class="card">
+  <div class="card" id="timerCard" style="display:none">
     <div class="timer">
       <span class="pill" id="subj">Sin tarea elegida</span>
-      <div class="task" id="curTask">Elige una parte en «Temas» o pulsa Empezar</div>
+      <div class="task" id="curTask"></div>
       <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" style="stroke:var(--track)" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#3b6ef5" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg>
       <div class="time" id="time">25:00</div>
-      <div class="tag" id="phase">Listo para empezar</div>
-      <div class="tag" id="cycle"></div>
+      <div class="tag" id="phase"></div>
+      <div class="tag" id="cycle" style="display:none"></div>
     </div>
     <div class="row" style="margin-top:10px">
-      <button class="b big" id="go">▶ Empezar ahora</button>
+      <button class="b big" id="go">⏸ Pausa</button>
     </div>
     <div class="row" id="plus" style="display:none;justify-content:center;margin-top:8px">
       <button class="b g" data-add="5">➕ 5 min más</button><button class="b g" data-add="10">➕ 10 min más</button>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="b g grow" id="rand">🎲 Elige un tema al azar</button>
-      <button class="b g grow" id="cheer">✨ Ventana de ánimo</button>
-      <button class="b g grow" id="sum">🏁 Resumen de hoy</button>
       <button class="b g grow" id="done" style="display:none">✔ Terminé esta parte</button>
       <button class="b g grow" id="stop" style="display:none">⏹ Parar</button>
     </div>
-  </div>
-  <div class="card">
-    <h2>Temporizadores rápidos</h2>
-    <p class="sub">Para cualquier cosa: ordenar la mesa, ducharte, preparar la mochila…</p>
-    <div class="row">
-      <button class="b g" data-q="5">5 min</button><button class="b g" data-q="10">10 min</button><button class="b g" data-q="15">15 min</button><button class="b g" data-q="30">30 min</button>
-      <input id="qmin" type="number" min="1" value="3" class="mm"><button class="b g" id="qgo">Otro (min)</button>
-    </div>
-    <div id="quicks" style="margin-top:10px"></div>
-  </div>
-  <div class="card">
-    <h2>🅿️ Aparcamiento de distracciones</h2>
-    <p class="sub">¿Se te ha ocurrido algo? Apúntalo y sigue.</p>
-    <input id="park" class="grow" style="width:100%" placeholder="Escribe y pulsa Intro">
-    <div id="parkList"></div>
+    <details class="park">
+      <summary>🅿️ Apuntar una distracción</summary>
+      <p class="sub" style="margin:8px 0">¿Se te ha ocurrido algo? Apúntalo y sigue.</p>
+      <input id="park" class="grow" style="width:100%" placeholder="Escribe y pulsa Intro">
+      <div id="parkList"></div>
+    </details>
   </div>
 </section>
 
@@ -201,6 +213,7 @@ svg.ring{width:230px;height:230px}
     </div>
   </div>
   <div class="card"><h2>Mis recordatorios</h2><div id="rems"></div></div>
+  <div class="card"><h2>🅿️ Notas aparcadas</h2><p class="sub">Lo que apuntaste mientras estudiabas.</p><div id="parkList2"></div></div>
 </section>
 
 <!-- PROGRESO -->
@@ -315,13 +328,11 @@ function intro(reroll){
   if($("#iReroll"))$("#iReroll").onclick=()=>intro(true);
   if($("#iAdd"))$("#iAdd").onclick=()=>{close();go("temas")};
   if($("#iGo"))$("#iGo").onclick=()=>{const pid=M.pick.p.id;close();if(A){return}startPart(pid)}}
-$("#cheer").onclick=()=>intro();
 /* ---------- tema claro / oscuro ---------- */
 const PALS=[["azul","Azul","#3b6ef5"],["lavanda","Lavanda","#7a4df0"],["bosque","Bosque","#2f8f5b"],["rosa","Rosa","#e0508a"],["atardecer","Atardecer","#e8730c"],["oceano","Océano","#0e8a97"],["grafito","Grafito","#4b5563"]];
 function setPal(p){S.set.pal=p;save();applyTheme();toast("🎨 Color: "+PALS.find(x=>x[0]===p)[1],1800)}
-$("#palBtn").onclick=()=>{const i=PALS.findIndex(x=>x[0]===(S.set.pal||"azul"));setPal(PALS[(i+1)%PALS.length][0])};
 function applyTheme(){document.documentElement.dataset.pal=S.set.pal||"azul";const t=S.set.theme||"auto",mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),dark=t==="dark"||(t==="auto"&&mq&&mq.matches);
-  document.documentElement.dataset.theme=dark?"dark":"light";const b=$("#themeBtn");if(b)b.textContent=dark?"☀️":"🌙";themeChips()}
+  document.documentElement.dataset.theme=dark?"dark":"light";themeChips()}
 function setTheme(t){S.set.theme=t;save();applyTheme()}
 function themeChips(){const e=$("#themeChips");if(!e)return;const t=S.set.theme||"auto";
   e.innerHTML=[["light","☀️ Claro"],["dark","🌙 Oscuro"],["auto","💻 Según el sistema"]].map(([k,n])=>`<button type="button" class="chip ${t===k?"on":""}" data-th="${k}">${n}</button>`).join("");
@@ -329,7 +340,6 @@ function themeChips(){const e=$("#themeChips");if(!e)return;const t=S.set.theme|
   const pe=$("#palChips"),p=S.set.pal||"azul";
   pe.innerHTML=PALS.map(([k,n,c])=>`<button type="button" class="chip ${p===k?"on":""}" data-pal="${k}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};margin-right:6px;vertical-align:-1px;border:2px solid #fff"></span>${n}</button>`).join("");
   pe.querySelectorAll("[data-pal]").forEach(b=>b.onclick=()=>setPal(b.dataset.pal))}
-$("#themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if((S.set.theme||"auto")==="auto")applyTheme()})}catch(e){}
 /* ---------- girasol ---------- */
 const STAGES=[["Semilla",0],["Brotecito",3],["Plantita",8],["Tallo con hojas",16],["Capullo",28],["Girasol joven",45],["Girasol en flor",70],["Girasol radiante",100],["Girasol gigante",150],["Girasol legendario",220]];
@@ -410,15 +420,18 @@ function startPart(pid){
   begin("focus",partMins(x.p),x.p.n,x.s.n+" · "+x.t.n,pid);go("foco");chime();toast("🚀 ¡A por ello! Solo esto, nada más.")}
 function nextAfter(pid){const x=find(pid);const p=x&&x.t.parts.find(p=>!p.d&&p.id!==pid);if(p)return p.id;const y=allParts().find(y=>!y.p.d&&y.p.id!==pid);return y&&y.p.id}
 function nextPart(){const a=allParts().find(x=>!x.p.d);return a&&a.p.id}
+function startNext(){const id=nextPart();if(!id){toast("¡No quedan partes! Añade más en Temas");go("temas");return}startPart(id)}
+$("#btnTemas").onclick=()=>go("temas");
 $("#go").onclick=()=>{
-  if(!A){const id=nextPart();if(!id){toast("¡No quedan partes! Añade más en Temas");go("temas");return}startPart(id);return}
+  if(!A){startNext();return}
   if(A.paused){A.endAt=Date.now()+A.leftP*1000;A.paused=false}else{A.leftP=leftNow();A.paused=true}ui()};
-$("#rand").onclick=()=>{
+function randomTopic(){
+  if(!pendingTopics().length){go("temas");return}
   if(A){toast("Termina o para lo que estás haciendo antes de cambiar de tema");return}
   const c=S.subjects.flatMap(s=>s.topics.filter(t=>t.parts.some(p=>!p.d)).map(t=>({s,t})));
   if(!c.length){toast("No hay temas con partes pendientes. Añade alguno en Temas");go("temas");return}
   const x=c[Math.floor(Math.random()*c.length)],p=x.t.parts.find(p=>!p.d);
-  pop("🎲 "+x.s.n+": "+x.t.n);startPart(p.id)};
+  pop("🎲 "+x.s.n+": "+x.t.n);startPart(p.id)}
 $("#stop").onclick=()=>{if(A&&A.phase==="focus")credit(A.total-leftNow());A=null;ui()};
 $("#done").onclick=()=>{if(A&&A.pid){credit(A.total-leftNow());doneAndBreak(A.pid)}};
 function credit(sec){if(!A||!A.pid||sec<=0)return;const x=find(A.pid);if(x){x.p.sp+=sec/60;S.mins+=Math.round(sec/60)}
@@ -444,13 +457,6 @@ function startBreak(kind,afterPid){const long=kind==="long",m=long?S.set.long:S.
 function doneAndBreak(pid){const topicDone=finishPart(pid);const long=topicDone&&(S.sinceLong||0)>=S.set.longEvery;startBreak(long?"long":"short",nextAfter(pid))}
 function addTime(m){if(!A)return;if(A.paused)A.leftP+=m*60;else A.endAt+=m*60000;A.total+=m*60;const l=leftNow();if(l>300)delete A.fired.w5;if(l>60)delete A.fired.w1;toast("➕ "+m+" min más. ¡Tú puedes!");beep(880,.1,.2);ui()}
 document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addTime(+b.dataset.add));
-$("#sum").onclick=()=>summary();
-document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>quick(+b.dataset.q));
-$("#qgo").onclick=()=>quick(+$("#qmin").value||1);
-let quicks=[];
-function quick(m){quicks.push({id:uid(),m,endAt:Date.now()+m*60000});toast("Temporizador de "+m+" min en marcha");rq()}
-function rq(){$("#quicks").innerHTML=quicks.map(q=>`<div class="rem"><span class="grow">⏱ ${q.m} min</span><b>${fmt(Math.ceil((q.endAt-Date.now())/1000))}</b><button class="i" data-qx="${q.id}">✖</button></div>`).join("");document.querySelectorAll("[data-qx]").forEach(b=>b.onclick=()=>{quicks=quicks.filter(q=>q.id!==b.dataset.qx);rq()})}
-
 function endFocus(){
   credit(A.total);const pid=A.pid;S.sessions++;today().ses++;addXp(Math.max(1,Math.round(A.total/60)));sunGrow(1,"sesion");
   const x=pid&&find(pid),mins=startBreak("short",pid);
@@ -484,9 +490,6 @@ setInterval(()=>{
   if(A)draw();
   if(!$("#v-foco").hidden)renderToday();
   if(Date.now()-lastSunCheck>60000)checkSun();
-  // temporizadores rápidos
-  quicks=quicks.filter(q=>{if(now>=q.endAt){alarm("⏱ ¡Terminó el temporizador de "+q.m+" min!",[{t:"Vale"}]);return false}return true});
-  if(quicks.length&&!$("#v-foco").hidden)rq();
   // recordatorios
   const d=new Date(),hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),day=d.toISOString().slice(0,10);let ch=false;
   S.rems=S.rems.filter(r=>{
@@ -504,10 +507,9 @@ const MSG0=["¡Empieza y verás cómo se llena la barra!","Un paso pequeño y ya
 function renderToday(){
   const t=today(),live=A&&A.phase==="focus"&&!A.paused?(A.total-leftNow())/60:0,min=Math.floor(t.min+live),g=S.set.goal,pct=Math.min(100,Math.round(100*(t.min+live)/g)),s=streak();
   const msg=pct>=100?"¡Objetivo de hoy cumplido! Lo que hagas ahora es un extra 🌟":pct>=75?"¡Casi lo tienes! Un último empujón 💪":pct>=50?"¡Ya has pasado la mitad de hoy! 🔥":pct>=25?"¡Muy buen comienzo, sigue así! ✨":MSG0[Math.floor(new Date().getMinutes()/20)%3];
-  $("#todayInfo").innerHTML=`<div class="topic-h"><h2 style="margin:0">Tu sesión de hoy</h2><span class="tag">🔥 racha: ${s} ${s===1?"día":"días"}</span></div>
-  <div class="bar lg" style="margin:10px 0"><i style="width:${pct}%"></i></div>
-  <div><span class="stat">⏱ <b>${min}</b> / ${g} min</span><span class="stat">✅ <b>${t.parts}</b> ${t.parts===1?"parte":"partes"}</span><span class="stat">🔁 <b>${t.ses}</b> ${t.ses===1?"sesión":"sesiones"}</span><span class="stat">⭐ <b>${t.xp}</b> XP hoy</span></div>
-  <p class="sub" style="margin:6px 0 0">${msg}</p>`}
+  $("#todayInfo").innerHTML=`<div class="topic-h"><h2 style="margin:0;font-size:19px">Hoy</h2><span class="tag">🔥 ${s} ${s===1?"día":"días"} seguidos</span></div>
+  <div class="bar lg" style="margin:8px 0"><i style="width:${pct}%"></i></div>
+  <div class="tag">⏱ <b>${min}</b> de ${g} min · ✅ <b>${t.parts}</b> ${t.parts===1?"parte":"partes"}</div>`}
 const CIERRE=["Hoy has hecho un trabajo estupendo. Tu yo de mañana te lo agradece.","Cada sesión suma, y hoy has sumado un montón.","Has demostrado que puedes. ¡Descansa con la conciencia tranquila!","Constancia, paso a paso: así se construyen los buenos resultados."];
 function summary(){
   const t=today(),box=$("#introBox"),pct=Math.min(100,Math.round(100*t.min/S.set.goal));
@@ -518,12 +520,17 @@ function summary(){
    <div class="row" style="margin-top:14px"><button class="b g" id="sClose">Cerrar</button><button class="b ok grow" id="sMore">▶ Seguir estudiando</button></div>`;
   $("#intro").classList.add("show");if(pct>=100||t.parts>0){fanfare(pct>=100);confetti(pct>=100?70:30)}
   $("#sClose").onclick=$("#sMore").onclick=()=>$("#intro").classList.remove("show")}
+function renderPanels(){
+  const n=S.subjects.reduce((a,s)=>a+s.topics.length,0);
+  $("#btnTemas").innerHTML=`<span class="rc-main"><b>📚 Temas</b><small>Elige el tema y la parte que quieres estudiar</small></span><span class="pillk">${n} ${n===1?"tema":"temas"}</span>`}
 function ui(){
   $("#subj").textContent=A?A.sub||"Foco":"Sin tarea elegida";
   $("#curTask").textContent=A?A.label:"Elige una parte en «Temas» o pulsa Empezar";
   $("#phase").textContent=!A?"Listo para empezar":A.paused?"En pausa":A.phase==="focus"?"Enfócate solo en esto":"Descansa, no estudies";
   $("#cycle").textContent="Descanso largo tras terminar un tema ("+Math.round(S.sinceLong||0)+" de "+S.set.longEvery+" min de estudio)";
   $("#plus").style.display=A?"flex":"none";
+  document.body.classList.toggle("focus",!!A&&A.phase==="focus");document.body.classList.toggle("running",!!A);
+  $("#timerCard").style.display=A?"":"none";renderPanels();
   const bc=$("#breakCard");
   if(A&&A.phase==="break"){const nx=A.pid&&find(A.pid);bc.style.display="";
     bc.innerHTML=`<h2>${A.kind==="long"?"🧘 Descanso largo":"☕ Descanso"}: ¡cuídate un poco!</h2><p class="sub">Descansar también es trabajar bien. Marca lo que hagas (+2 XP cada cosa).</p>`+(A.tips||[]).map((t,i)=>`<label class="chk2"><input type="checkbox" data-bt="${i}" ${(A.tipsDone||{})[i]?"checked disabled":""}> ${t}</label>`).join("")+(nx?`<p class="tag" style="margin-top:8px">Después: «${esc(nx.p.n)}» (${fmtM(partMins(nx.p))}). Te preguntaré antes de empezar.</p>`:"");
@@ -539,7 +546,7 @@ function ui(){
 const fmtM=m=>m>=60?(Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"")):m+" min";
 const stepper=(attr,id,m,txt)=>`<span class="stp"><button type="button" ${attr}="${id}" data-d="-1" aria-label="Menos">−</button><b>${txt||fmtM(m)}</b><button type="button" ${attr}="${id}" data-d="1" aria-label="Más">+</button></span>`;
 const TIMES=[10,15,20,25,30,45,60];
-const TPL=[["Leer un epígrafe",20,30],["Hacer esquema mudo",15,20],["Ver una parte de clase grabada",20,40],["Escribir un fragmento de tema",20,30],["Leer un práctico y hacer estructura",15,25],["Revisar programación",20,30],["Ensayar oral",3,10],["Hacer reto semanal / IA",10,15],["Repaso breve",10,20]];
+const TPL=[["Título",5,10],["Índice",10,15],["Introducción",15,25],["Desarrollo",30,45],["Aplicación didáctica",20,30],["Conclusión",10,15],["Bibliografía",10,15]];
 const mid=(lo,hi)=>Math.max(5,Math.round((lo+hi)/2/5)*5);
 const tplParts=()=>TPL.map(([n,lo,hi])=>({id:uid(),n,m:mid(lo,hi),r:[lo,hi],sp:0,d:false}));
 const OPEN=new Set(),DRAFT={};
@@ -604,7 +611,7 @@ function temas(){
   document.querySelectorAll("[data-addp]").forEach(b=>b.onclick=()=>addPart(b.dataset.addp));
   document.querySelectorAll("[data-apn]").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")addPart(i.dataset.apn)});
   document.querySelectorAll("[data-addt]").forEach(b=>b.onclick=()=>{const s=S.subjects.find(s=>s.id===b.dataset.addt),i=document.querySelector(`[data-nt="${s.id}"]`);if(!i.value.trim())return;const withTpl=document.querySelector(`[data-tpl="${s.id}"]`).checked;const nt={id:uid(),n:i.value.trim(),parts:withTpl?tplParts():[]};OPEN.add(nt.id);s.topics.push(nt);save();temas()});
-  $("#rand").style.display=S.subjects.some(s=>s.topics.some(t=>t.parts.some(p=>!p.d)))?"":"none";
+  renderPanels();
 }
 $("#addSubj").onclick=()=>{const v=$("#newSubj").value.trim();if(!v)return;S.subjects.push({id:uid(),n:v,topics:[]});$("#newSubj").value="";save();temas()};
 
@@ -631,7 +638,9 @@ function setUi(){document.querySelectorAll("[data-sk]").forEach(e=>{const k=e.da
 setUi();
 $("#testAlarm").onclick=()=>alarm("🔔 Así sonará la alarma",[{t:"Vale, la oigo"}]);
 $("#park").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim()){S.park.push(e.target.value.trim());e.target.value="";save();pk()}});
-function pk(){$("#parkList").innerHTML=S.park.map((p,i)=>`<div class="rem"><span class="grow">${esc(p)}</span><button class="i" data-pk="${i}">✖</button></div>`).join("");document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const i=+b.dataset.pk;ask("¿Borrar esta nota?","«"+S.park[i]+"»",null,()=>{S.park.splice(i,1);save();pk()})})}
+function pk(){const html=S.park.length?S.park.map((p,i)=>`<div class="rem"><span class="grow">${esc(p)}</span><button class="i" data-pk="${i}">✖</button></div>`).join(""):"";
+  $("#parkList").innerHTML=html;$("#parkList2").innerHTML=html||'<p class="sub">No tienes notas aparcadas.</p>';
+  document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const i=+b.dataset.pk;ask("¿Borrar esta nota?","«"+S.park[i]+"»",null,()=>{S.park.splice(i,1);save();pk()})})}
 function head(){$("#xp").textContent=S.xp;$("#lvl").textContent=lvl();$("#streak").textContent=streak();prog()}
 const fechaBk=ms=>{const d=new Date(ms);return d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"})+", "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",second:"2-digit"})};
 async function bk(){if(!API||!API.backups)return;$("#bkopen").style.display="";$("#bkopen").onclick=()=>API.openBackups();
@@ -648,7 +657,7 @@ if(API&&API.onUpdate)API.onUpdate(s=>{
   else if(s.tipo==="descargando"){$("#updT").textContent="⬇️ Descargando… "+s.porcentaje+"%";$("#updS").textContent="No cierres la app."}
   else if(s.tipo==="instalando"){$("#updT").textContent="✅ Instalando y reiniciando…";$("#updS").textContent="La app se abrirá sola."}
   else{$("#updT").textContent="No se pudo actualizar";$("#updS").textContent="Se volverá a intentar en un rato.";btn("Vale",()=>{box.style.display="none"},"g")}});
-applyTheme();checkSun();head();ui();temas();rr();pk();rq();
+applyTheme();checkSun();head();ui();temas();rr();pk();
 if(S.set.intro&&pendingTopics().length)setTimeout(()=>{if(!A)intro()},700);
 </script>
 </body>

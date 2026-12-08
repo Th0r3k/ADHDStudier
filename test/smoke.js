@@ -4,7 +4,7 @@ const d=new JSDOM(html,{runScripts:"dangerously",pretendToBeVisual:true,url:"htt
 const w=d.window,D=w.document;const errs=[];w.addEventListener("error",e=>errs.push(e.message));
 const q=s=>D.querySelector(s),qa=s=>[...D.querySelectorAll(s)];
 setTimeout(async()=>{
- console.log("rand visible:",q("#rand").style.display!=="none");
+ console.log("botones de Foco:",qa("#panels .rowcard").map(b=>b.textContent.trim().slice(0,12)));if(qa("#panels .rowcard").length!==4)errs.push("cuatro botones");
  console.log("part steppers:",qa("[data-pm]").length,"settings:",qa("[data-sk]").length, "textareas:",qa("textarea").length);
  qa("[data-pm]")[1].click();console.log("first part min after +:",qa(".part .stp b")[0].textContent);
  const tid=q("[data-det]").dataset.det;
@@ -16,7 +16,7 @@ setTimeout(async()=>{
  q('[data-sk="focus"] [data-sd="1"]').click();console.log("focus:",q('[data-sk="focus"] b').textContent);
  const sid=q("[data-addt]").dataset.addt;q(`[data-nt="${sid}"]`).value="Tema nuevo";q(`[data-addt="${sid}"]`).click();
  const nt=qa("[data-tn]").find(i=>i.value==="Tema nuevo");const ntid=nt.dataset.tn;
- const nparts=qa(`[data-det="${ntid}"]`)[0].closest(".topic").querySelectorAll("[data-pn]").length;console.log("parts in new topic:",nparts);if(nparts!==9)errs.push("plantilla");
+ const nparts=qa(`[data-det="${ntid}"]`)[0].closest(".topic").querySelectorAll("[data-pn]").length;console.log("parts in new topic:",nparts);if(nparts!==7)errs.push("plantilla");
  console.log("intro auto:",q("#intro").classList.contains("show"));if(!q("#intro").classList.contains("show"))errs.push("intro no se abre");
  const pickTxt=q("#intro .pick b").textContent;q("#iReroll").click();console.log("reroll:",pickTxt,"->",q("#intro .pick b").textContent);
  q("#iGo").click();console.log("lanzó foco:",q("#curTask").textContent,"| cerrado:",!q("#intro").classList.contains("show"));if(q("#intro").classList.contains("show")||q("#curTask").textContent.startsWith("Elige"))errs.push("iGo");
@@ -38,7 +38,7 @@ setTimeout(async()=>{
  console.log("hoy:",E("JSON.stringify(today())"));
  // 5 minutos: aviso en sesión larga
  E("begin('focus',25,'x','y',null)");E("A.endAt=Date.now()+290000");await W(700);console.log("aviso 5 min disparado:",E("!!A.fired.w5"));if(!E("!!A.fired.w5"))errs.push("aviso 5 min");
- E("A=null;ui()");q("#sum").click();console.log("resumen:",q("#introBox h1").textContent);if(!q("#introBox h1").textContent.includes("Resumen"))errs.push("resumen");
+ E("A=null;ui()");E("summary()");console.log("resumen:",q("#introBox h1").textContent);if(!q("#introBox h1").textContent.includes("Resumen"))errs.push("resumen");
  q("#sClose").click();
  // --- girasol y tema oscuro ---
  const g0=E("S.sun.g");E("A=null;ui()");const p0=E("allParts().find(x=>!x.p.d).p.id");E("finishPart('"+p0+"')");await W(2600);
@@ -49,18 +49,16 @@ setTimeout(async()=>{
  console.log("reanimado:",E("sunWilt()"),"crecido:",E("S.sun.g")>lg,"|",E("S.sun.log[0].txt"));if(E("sunWilt()")!==0||E("S.sun.g")<=lg)errs.push("no se reanima");
  q('[data-v="sun"]').click();console.log("tab girasol svg:",!!q("#sunBig svg"),q("#sunTitle").textContent);if(!q("#sunBig svg"))errs.push("sin svg");
  for(let st=0;st<10;st++)for(let w=0;w<4;w++){const sv=E(`sunSVG(${st},${w})`);if(!sv.startsWith("<svg")||sv.includes("NaN"))errs.push("svg "+st+"/"+w)}
- q("#themeBtn").click();console.log("tema tras botón:",D.documentElement.dataset.theme);
  q('[data-th="dark"]').click();if(D.documentElement.dataset.theme!=="dark")errs.push("tema oscuro");
  q('[data-th="light"]').click();if(D.documentElement.dataset.theme!=="light")errs.push("tema claro");
  q('[data-th="auto"]').click();console.log("tema auto:",D.documentElement.dataset.theme,E("S.set.theme"));
  const cssTxt=D.querySelector("style").textContent;const cyc=[...cssTxt.matchAll(/(--[a-z0-9]+):var\(\1\)/g)];console.log("variables CSS circulares:",cyc.length);if(cyc.length)errs.push("variables circulares");
  q('[data-pal="lavanda"]').click();console.log("paleta:",D.documentElement.dataset.pal,E("S.set.pal"));if(D.documentElement.dataset.pal!=="lavanda"||E("S.set.pal")!=="lavanda")errs.push("paleta");
- q("#palBtn").click();console.log("paleta siguiente:",D.documentElement.dataset.pal);if(D.documentElement.dataset.pal!=="bosque")errs.push("paleta siguiente");
  q('[data-pal="azul"]').click();
  q('[data-v="foco"]').click();
  // borrar todo -> random oculto
  const n0=qa("[data-delsubj]").length;q("[data-delsubj]").click();
  console.log("dialog visible:",q("#dlg").style.display==="flex","still there:",qa("[data-delsubj]").length===n0);if(q("#dlg").style.display!=="flex"||qa("[data-delsubj]").length!==n0)errs.push("confirm1");
  q("#dlgNo").click();if(qa("[data-delsubj]").length!==n0)errs.push("cancel borra");
- while(qa("[data-delsubj]").length){q("[data-delsubj]").click();q("#dlgYes").click()}console.log("rand visible after delete all:",q("#rand").style.display!=="none");
- console.log("errors:",errs);process.exit(errs.length||q("#rand").style.display!=="none"?1:0)},900);
+ while(qa("[data-delsubj]").length){q("[data-delsubj]").click();q("#dlgYes").click()};
+ console.log("errors:",errs);process.exit(errs.length?1:0)},900);
