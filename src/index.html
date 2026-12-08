@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="color-scheme" content="light dark">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudio en pasos</title>
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#23262b;--mute:#6b7280;--acc:#3b6ef5;--onacc:#fff;--g2:#7a4df0;--ok:#22a06b;--warn:#e8890c;--bad:#d64545;--line:#e6e2d9;--soft:color-mix(in srgb,var(--acc) 11%,var(--card));--soft2:color-mix(in srgb,var(--acc) 7%,var(--card));--tipbg:#fff7e0;--tipline:#f3dc9a;--track:#eceae3;--topicbg:#fcfbf8;--redbg:#fdeaea;--locked:#f0efea;--okbg:#effaf4;--okline:#bfe5d0}
+:root{color-scheme:light;--bg:#f6f4ef;--card:#fff;--ink:#23262b;--mute:#6b7280;--acc:#3b6ef5;--onacc:#fff;--g2:#7a4df0;--ok:#22a06b;--warn:#e8890c;--bad:#d64545;--line:#e6e2d9;--soft:color-mix(in srgb,var(--acc) 11%,var(--card));--soft2:color-mix(in srgb,var(--acc) 7%,var(--card));--tipbg:#fff7e0;--tipline:#f3dc9a;--track:#eceae3;--topicbg:#fcfbf8;--redbg:#fdeaea;--locked:#f0efea;--okbg:#effaf4;--okline:#bfe5d0}
 html[data-theme=dark]{color-scheme:dark;--bg:#14161b;--card:#1d2027;--ink:#e8eaee;--mute:#9aa3b2;--acc:#6f95ff;--ok:#2fb67a;--warn:#f0a020;--bad:#ef6a6a;--line:#2c313b;--tipbg:#33291a;--tipline:#5a4a22;--track:#2d313a;--topicbg:#191c22;--redbg:#3a2226;--locked:#23262c;--okbg:#18322a;--okline:#2b5a47}
 html[data-pal=lavanda]{--acc:#7a4df0;--g2:#c04df0;--bg:#f4f1fa}
 html[data-pal=bosque]{--acc:#2f8f5b;--g2:#0e8a97;--bg:#f0f6f1}
@@ -38,7 +37,7 @@ button.b.g{background:var(--soft);color:var(--acc)}
 button.b.ok{background:var(--ok);color:#fff}button.b.r{background:var(--redbg);color:var(--bad)}
 button.i{border:0;background:var(--soft);border-radius:9px;padding:6px 9px;cursor:pointer;font-size:15px}
 select.i{border:0;background:var(--soft);border-radius:9px;padding:6px 9px;cursor:pointer;font-size:14px;color:var(--ink);max-width:150px}
-input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);max-width:100%}
+input,select,textarea{font:inherit;color:var(--ink);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);max-width:100%}
 textarea{width:100%;min-height:90px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grow{flex:1;min-width:140px}
@@ -130,7 +129,6 @@ details.park{margin-top:12px}details.park summary{cursor:pointer;color:var(--mut
     <button data-v="foco" class="on">⏱ Foco</button>
     <button data-v="temas">📚 Temas</button>
     <button data-v="sun">🌻 Girasol</button>
-    <button data-v="rec">🔔 Recordatorios</button>
     <button data-v="prog">🏆 Progreso</button>
     <button data-v="aj">⚙️ Alarmas</button>
   </nav>
@@ -198,26 +196,9 @@ details.park{margin-top:12px}details.park summary{cursor:pointer;color:var(--mut
     <p class="sub">Crece +3 por cada parte, +15 extra por cada tema completado y +1 por cada sesión de foco. Si pasan días sin estudiar se pone mustio, pero nunca muere ni pierde lo que ha crecido: estudiando un poco se reanima.</p></div>
   <div class="card"><h2>📜 Diario del girasol</h2><div id="sunLog"></div></div>
 </section>
-<section id="v-rec" hidden>
-  <div class="card">
-    <h2>Nuevo recordatorio</h2>
-    <p class="sub">Suena una alarma que no para hasta que la aceptas.</p>
-    <div class="row"><input id="rtxt" class="grow" placeholder="Ej.: Beber agua, empezar a estudiar, merendar…"></div>
-    <div class="row" style="margin-top:8px">
-      <span class="tag">A las</span><input id="rtime" type="time" value="17:00">
-      <label class="tag"><input type="checkbox" id="rdaily"> Todos los días</label>
-      <button class="b" id="radd">Añadir</button>
-    </div>
-    <div class="row" style="margin-top:8px">
-      <span class="tag">O dentro de</span><input id="rin" type="number" min="1" value="10" class="mm"><span class="tag">min</span><button class="b g" id="rinadd">Avísame</button>
-    </div>
-  </div>
-  <div class="card"><h2>Mis recordatorios</h2><div id="rems"></div></div>
-  <div class="card"><h2>🅿️ Notas aparcadas</h2><p class="sub">Lo que apuntaste mientras estudiabas.</p><div id="parkList2"></div></div>
-</section>
-
 <!-- PROGRESO -->
 <section id="v-prog" hidden>
+  <div class="card"><h2>🅿️ Notas aparcadas</h2><p class="sub">Lo que apuntaste mientras estudiabas.</p><div id="parkList2"></div></div>
   <div class="card"><h2>Por asignatura</h2><div id="progSubj"></div></div>
   <div class="card"><h2>Logros</h2><div id="badges"></div></div>
   <div class="card"><h2>Mis premios</h2><p class="sub">Tú eliges qué te quieres ganar. Cambia el texto o los XP, quita los que no te gusten o añade otros.</p><div id="rewards"></div></div>
@@ -490,13 +471,6 @@ setInterval(()=>{
   if(A)draw();
   if(!$("#v-foco").hidden)renderToday();
   if(Date.now()-lastSunCheck>60000)checkSun();
-  // recordatorios
-  const d=new Date(),hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),day=d.toISOString().slice(0,10);let ch=false;
-  S.rems=S.rems.filter(r=>{
-    if(r.at&&now>=r.at){alarm("🔔 "+r.txt,[{t:"Hecho"},{t:"Recuérdamelo en 5 min",f:()=>{S.rems.push({id:uid(),txt:r.txt,at:Date.now()+300000});save();rr()}}]);ch=true;return false}
-    if(r.time&&r.time===hm&&r.last!==day){r.last=day;ch=true;alarm("🔔 "+r.txt,[{t:"Hecho"},{t:"Recuérdamelo en 5 min",f:()=>{S.rems.push({id:uid(),txt:r.txt,at:Date.now()+300000});save();rr()}}]);return !!r.daily}
-    return true});
-  if(ch){save();rr()}
 },500);
 
 function draw(){
@@ -617,10 +591,6 @@ function temas(){
 $("#addSubj").onclick=()=>{const v=$("#newSubj").value.trim();if(!v)return;S.subjects.push({id:uid(),n:v,topics:[]});$("#newSubj").value="";save();temas()};
 
 /* ---------- recordatorios ---------- */
-function rr(){const l=[...S.rems].sort((a,b)=>(a.at||0)-(b.at||0));$("#rems").innerHTML=l.length?l.map(r=>`<div class="rem"><span class="grow">🔔 ${esc(r.txt)}</span><span class="tag">${r.time?"a las "+r.time+(r.daily?" · cada día":""):"a las "+new Date(r.at).toTimeString().slice(0,5)}</span><button class="i" data-rd="${r.id}">✖</button></div>`).join(""):'<p class="sub">Aún no hay recordatorios.</p>';
- document.querySelectorAll("[data-rd]").forEach(b=>b.onclick=()=>{const r=S.rems.find(r=>r.id===b.dataset.rd);ask("¿Borrar este recordatorio?","«"+r.txt+"»",null,()=>{S.rems=S.rems.filter(x=>x.id!==r.id);save();rr()})})}
-$("#radd").onclick=()=>{const t=$("#rtxt").value.trim()||"Recordatorio",tm=$("#rtime").value;if(!tm)return;S.rems.push({id:uid(),txt:t,time:tm,daily:$("#rdaily").checked});$("#rtxt").value="";save();rr();toast("Recordatorio guardado")};
-$("#rinadd").onclick=()=>{const m=+$("#rin").value||1,t=$("#rtxt").value.trim()||"Recordatorio";S.rems.push({id:uid(),txt:t,at:Date.now()+m*60000});save();rr();toast("Te aviso dentro de "+m+" min")};
 
 /* ---------- progreso ---------- */
 function prog(){
@@ -647,7 +617,7 @@ const fechaBk=ms=>{const d=new Date(ms);return d.toLocaleDateString("es-ES",{wee
 async function bk(){if(!API||!API.backups)return;$("#bkopen").style.display="";$("#bkopen").onclick=()=>API.openBackups();
   const l=await API.backups();$("#bk").innerHTML=l.length?`<div style="max-height:300px;overflow:auto">`+l.map(c=>`<div class="rem"><span class="grow">${c.kind==="diario"?"📅 Copia del día":"🕒 Antes de un cambio"} · ${fechaBk(c.ms)}</span><button class="i" data-rst="${c.name}">Restaurar</button></div>`).join("")+`</div>`:'<p class="sub">Aún no hay copias: se crean al cambiar algo.</p>';
   document.querySelectorAll("[data-rst]").forEach(b=>b.onclick=()=>ask("¿Restaurar esta copia?","Se volverá a como estaba el "+fechaBk(l.find(c=>c.name===b.dataset.rst).ms)+". Lo de ahora también queda guardado como copia.","Sí, restaurar",async()=>{const ok=await API.restore(b.dataset.rst);if(ok)location.reload();else toast("No se pudo restaurar esa copia")}))}
-function go(v){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));["foco","temas","sun","rec","prog","aj"].forEach(k=>$("#v-"+k).hidden=k!==v);if(v==="sun")renderSun();if(v==="prog")prog();if(v==="aj")bk();window.scrollTo(0,0)}
+function go(v){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));["foco","temas","sun","prog","aj"].forEach(k=>$("#v-"+k).hidden=k!==v);if(v==="sun")renderSun();if(v==="prog")prog();if(v==="aj")bk();window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.addEventListener("click",()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},{once:true});
 if(API&&API.onUpdate)API.onUpdate(s=>{
@@ -658,7 +628,7 @@ if(API&&API.onUpdate)API.onUpdate(s=>{
   else if(s.tipo==="descargando"){$("#updT").textContent="⬇️ Descargando… "+s.porcentaje+"%";$("#updS").textContent="No cierres la app."}
   else if(s.tipo==="instalando"){$("#updT").textContent="✅ Instalando y reiniciando…";$("#updS").textContent="La app se abrirá sola."}
   else{$("#updT").textContent="No se pudo actualizar";$("#updS").textContent="Se volverá a intentar en un rato.";btn("Vale",()=>{box.style.display="none"},"g")}});
-applyTheme();checkSun();head();ui();temas();rr();pk();
+applyTheme();checkSun();head();ui();temas();pk();
 if(S.set.intro&&pendingTopics().length)setTimeout(()=>{if(!A)intro()},700);
 </script>
 </body>
