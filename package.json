@@ -6,7 +6,7 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis --publish never",
-    "test": "node test/smoke.js && node test/main.js && node test/docs-ui.js"
+    "test": "node test/smoke.js && node test/main.js && node test/docs-ui.js && node test/plegar.js"
   },
   "build": {
     "appId": "com.asier.estudioenpasos",

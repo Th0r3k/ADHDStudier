@@ -1,6 +1,6 @@
 // Prueba de la interfaz de documentos con una API de Electron simulada.
 const { JSDOM } = require("jsdom"); const fs = require("fs"), path = require("path");
-const html = fs.readFileSync(path.join(__dirname, "..", "src", "index.html"), "utf8");
+const html = fs.readFileSync(path.join(__dirname, "..", "src", "index.html"), "utf8").replace("let COLLAPSE=true", "let COLLAPSE=false");
 const calls = [];
 const d = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "http://localhost/", beforeParse(w) {
   let n = 0, store = null;

@@ -1,5 +1,5 @@
 const {JSDOM}=require("jsdom");const fs=require("fs");
-const html=fs.readFileSync(require("path").join(__dirname,"..","src","index.html"),"utf8").replace("const TIMERS=false;","const TIMERS=true;");
+const html=fs.readFileSync(require("path").join(__dirname,"..","src","index.html"),"utf8").replace("const TIMERS=false;","const TIMERS=true;").replace("let COLLAPSE=true","let COLLAPSE=false");
 const d=new JSDOM(html,{runScripts:"dangerously",pretendToBeVisual:true,url:"http://localhost/"});
 const w=d.window,D=w.document;const errs=[];w.addEventListener("error",e=>errs.push(e.message));
 const q=s=>D.querySelector(s),qa=s=>[...D.querySelectorAll(s)];

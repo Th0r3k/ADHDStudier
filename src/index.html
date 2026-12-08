@@ -100,7 +100,7 @@ svg.ring{width:230px;height:230px}
 .chk2{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:16px;cursor:pointer}.chk2 input{width:22px;height:22px}
 #breakCard{background:linear-gradient(160deg,var(--okbg),var(--card));border-color:var(--okline)}
 .docs{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
-.topic.drag{outline:3px dashed var(--acc);outline-offset:3px;background:var(--soft2)}
+.topic.mini{padding:10px 14px}.fold{border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left;padding:4px 2px;display:flex;gap:6px;align-items:center;min-width:0}.fold b{font-size:18px}.fh b{font-size:20px}.topic.drag{outline:3px dashed var(--acc);outline-offset:3px;background:var(--soft2)}
 body.focus .hide-focus{display:none}
 .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
@@ -527,7 +527,8 @@ const TIMES=[10,15,20,25,30,45,60];
 const TPL=[["Título",5,10],["Índice",10,15],["Introducción",15,25],["Desarrollo",30,45],["Aplicación didáctica",20,30],["Conclusión",10,15],["Bibliografía",10,15]];
 const mid=(lo,hi)=>Math.max(5,Math.round((lo+hi)/2/5)*5);
 const tplParts=()=>TPL.map(([n,lo,hi])=>({id:uid(),n,m:mid(lo,hi),r:[lo,hi],sp:0,d:false}));
-const OPEN=new Set(),DRAFT={};
+const OPEN=new Set(),DRAFT={},OPENT=new Set(),CLOSEDF=new Set();let COLLAPSE=true;
+const topicOpen=t=>OPENT.has(t.id)||!COLLAPSE;
 const draft=tid=>DRAFT[tid]||(DRAFT[tid]={m:20});
 const nextStep=(m,d)=>Math.min(180,Math.max(5,m+d*5));
 const docIcon=n=>{const e=(String(n).split(".").pop()||"").toLowerCase();return /^pdf$/.test(e)?"📕":/^(docx?|odt|rtf)$/.test(e)?"📘":/^(pptx?|odp)$/.test(e)?"📙":/^(xlsx?|ods|csv)$/.test(e)?"📗":/^(png|jpe?g|gif|webp|bmp|svg)$/.test(e)?"🖼️":/^(mp3|wav|m4a|ogg|flac)$/.test(e)?"🎧":/^(mp4|mkv|mov|avi|webm)$/.test(e)?"🎬":/^(txt|md)$/.test(e)?"📄":/^(zip|rar|7z)$/.test(e)?"🗜️":"📎"};
@@ -540,10 +541,13 @@ async function addDocs(tid,r){const t=S.subjects.flatMap(s=>s.topics).find(t=>t.
   if((r.docs||[]).length)toast("📎 "+(r.docs.length===1?"Documento adjuntado":r.docs.length+" documentos adjuntados"));
   if((r.errors||[]).length)setTimeout(()=>toast("⚠️ "+r.errors.join(" · "),6000),(r.docs||[]).length?2500:0)}
 function totalMin(parts){return parts.reduce((a,p)=>a+p.m,0)}
+const mvSel=(t,s)=>S.subjects.length>1?`<select class="i" data-mv="${t.id}" title="Mover a otra carpeta" aria-label="Mover tema a otra carpeta"><option value="">📁 Mover a…</option>${S.subjects.filter(o=>o.id!==s.id).map(o=>`<option value="${o.id}">${esc(o.n)}</option>`).join("")}</select>`:"";
 function temas(){
-  $("#subjects").innerHTML=S.subjects.map(s=>`<div class="card"><div class="subj"><div class="topic-h"><h2>${esc(s.n)}</h2><button class="i" data-delsubj="${s.id}">🗑</button></div></div>
-   ${s.topics.map(t=>{const dn=t.parts.filter(p=>p.d).length,tm=totalMin(t.parts),left=totalMin(t.parts.filter(p=>!p.d));return `<div class="topic" data-tbox="${t.id}">
-    <div class="topic-h"><input class="grow" style="font-weight:700;font-size:18px" data-tn="${t.id}" value="${esc(t.n)}" aria-label="Nombre del tema"><span class="tag">${dn}/${t.parts.length} partes · quedan ~${left} de ${tm} min</span><button class="i" data-dup="${t.id}" title="Duplicar este tema">📄 Duplicar</button>${S.subjects.length>1?`<select class="i" data-mv="${t.id}" title="Mover a otra carpeta" aria-label="Mover tema a otra carpeta"><option value="">📁 Mover a…</option>${S.subjects.filter(o=>o.id!==s.id).map(o=>`<option value="${o.id}">${esc(o.n)}</option>`).join("")}</select>`:""}<button class="i" data-deltopic="${t.id}" title="Borrar tema">🗑</button></div>
+  $("#subjects").innerHTML=S.subjects.map(s=>`<div class="card"><div class="subj"><div class="topic-h"><button type="button" class="fold fh" data-fsub="${s.id}" aria-expanded="${!CLOSEDF.has(s.id)}"><span>${CLOSEDF.has(s.id)?"▸":"▾"}</span> 📁 <b>${esc(s.n)}</b> <span class="tag">${plural(s.topics.length,"tema","temas")}</span></button><button class="i" data-delsubj="${s.id}">🗑</button></div></div>
+   ${CLOSEDF.has(s.id)?"":s.topics.map(t=>{const dn=t.parts.filter(p=>p.d).length,tm=totalMin(t.parts),left=totalMin(t.parts.filter(p=>!p.d));
+     if(!topicOpen(t))return `<div class="topic mini" data-tbox="${t.id}"><div class="topic-h"><button type="button" class="fold" data-open="${t.id}" title="Abrir el tema"><span>▸</span> <b>${esc(t.n)}</b></button><span class="tag">${dn}/${t.parts.length} partes</span>${mvSel(t,s)}</div></div>`;
+     return `<div class="topic" data-tbox="${t.id}">
+    <div class="topic-h"><input class="grow" style="font-weight:700;font-size:18px" data-tn="${t.id}" value="${esc(t.n)}" aria-label="Nombre del tema"><span class="tag">${dn}/${t.parts.length} partes · quedan ~${left} de ${tm} min</span><button class="i" data-dup="${t.id}" title="Duplicar este tema">📄 Duplicar</button><button class="i" data-fold="${t.id}" title="Plegar">▾ Plegar</button>${mvSel(t,s)}<button class="i" data-deltopic="${t.id}" title="Borrar tema">🗑</button></div>
     <div class="bar"><i style="width:${t.parts.length?100*dn/t.parts.length:0}%"></i></div>
     ${t.parts.map(p=>`<div class="part ${p.d?"done":""} ${A&&A.pid===p.id?"cur":""}">
       <input type="checkbox" data-chk="${p.id}" ${p.d?"checked":""}>
@@ -560,12 +564,15 @@ function temas(){
       <button type="button" class="b" data-addp="${t.id}">Añadir a la lista</button></details>
    </div>`}).join("")}
    <div class="row" style="margin-top:8px"><input class="grow" data-nt="${s.id}" placeholder="Nuevo tema (ej.: Tema 4)"><label class="tag"><input type="checkbox" data-tpl="${s.id}" checked> Con las partes por defecto</label><button class="b g" data-addt="${s.id}">Añadir tema</button></div></div>`).join("");
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{OPENT.add(b.dataset.open);temas()});
+  document.querySelectorAll("[data-fold]").forEach(b=>b.onclick=()=>{OPENT.delete(b.dataset.fold);COLLAPSE=true;temas()});
+  document.querySelectorAll("[data-fsub]").forEach(b=>b.onclick=()=>{const k=b.dataset.fsub;CLOSEDF.has(k)?CLOSEDF.delete(k):CLOSEDF.add(k);temas()});
   document.querySelectorAll("[data-chk]").forEach(c=>c.onchange=()=>{const x=find(c.dataset.chk);if(c.checked){finishPart(x.p.id)}else{x.p.d=false;S.done=Math.max(0,S.done-1);save()}temas();prog()});
   document.querySelectorAll("[data-tn]").forEach(i=>i.onchange=()=>{const t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===i.dataset.tn);if(t&&i.value.trim()){t.n=i.value.trim();save()}});
   document.querySelectorAll("[data-pn]").forEach(i=>i.onchange=()=>{const x=find(i.dataset.pn);if(x&&i.value.trim()){x.p.n=i.value.trim();save()}});
   document.querySelectorAll("[data-mv]").forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const from=S.subjects.find(x=>x.topics.some(t=>t.id===sel.dataset.mv)),to=S.subjects.find(x=>x.id===sel.value);if(!from||!to)return;const k=from.topics.findIndex(t=>t.id===sel.dataset.mv),t=from.topics.splice(k,1)[0];to.topics.push(t);save();temas();toast("📁 «"+t.n+"» movido a "+to.n)});
   document.querySelectorAll("[data-dup]").forEach(b=>b.onclick=()=>{for(const s of S.subjects){const k=s.topics.findIndex(t=>t.id===b.dataset.dup);if(k<0)continue;const t=s.topics[k];
-    const nt={id:uid(),n:t.n+" (copia)",docs:[],parts:t.parts.map(p=>({id:uid(),n:p.n,m:p.m,r:p.r,sp:0,d:false}))};s.topics.splice(k+1,0,nt);save();temas();toast("Tema duplicado. Cambia el nombre y lo que quieras");
+    const nt={id:uid(),n:t.n+" (copia)",docs:[],parts:t.parts.map(p=>({id:uid(),n:p.n,m:p.m,r:p.r,sp:0,d:false}))};s.topics.splice(k+1,0,nt);OPENT.add(nt.id);save();temas();toast("Tema duplicado. Cambia el nombre y lo que quieras");
       if((t.docs||[]).length&&API&&API.cloneDocs)API.cloneDocs(t.id,nt.id,t.docs.map(d=>d.file)).then(nd=>{nt.docs=nd;save();temas()});break}});
   document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=async()=>addDocs(b.dataset.pick,await API.pickDocs(b.dataset.pick)));
   document.querySelectorAll("[data-opendoc]").forEach(b=>b.onclick=async()=>{const [tid,file]=b.dataset.opendoc.split("|");const r=await API.openDoc(tid,file);if(r==="carpeta")toast("Por seguridad, los programas no se abren desde aquí: te he mostrado el archivo en su carpeta.",6000);else if(r)toast("No se pudo abrir: "+r,5000)});
@@ -589,7 +596,7 @@ function temas(){
     t.parts.push({id:uid(),n,m:draft(tid).m,sp:0,d:false});OPEN.add(tid);save();temas();document.querySelector(`[data-apn="${tid}"]`).focus()};
   document.querySelectorAll("[data-addp]").forEach(b=>b.onclick=()=>addPart(b.dataset.addp));
   document.querySelectorAll("[data-apn]").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")addPart(i.dataset.apn)});
-  document.querySelectorAll("[data-addt]").forEach(b=>b.onclick=()=>{const s=S.subjects.find(s=>s.id===b.dataset.addt),i=document.querySelector(`[data-nt="${s.id}"]`);if(!i.value.trim())return;const withTpl=document.querySelector(`[data-tpl="${s.id}"]`).checked;const nt={id:uid(),n:i.value.trim(),parts:withTpl?tplParts():[]};OPEN.add(nt.id);s.topics.push(nt);save();temas()});
+  document.querySelectorAll("[data-addt]").forEach(b=>b.onclick=()=>{const s=S.subjects.find(s=>s.id===b.dataset.addt),i=document.querySelector(`[data-nt="${s.id}"]`);if(!i.value.trim())return;const withTpl=document.querySelector(`[data-tpl="${s.id}"]`).checked;const nt={id:uid(),n:i.value.trim(),parts:withTpl?tplParts():[]};OPEN.add(nt.id);OPENT.add(nt.id);s.topics.push(nt);save();temas()});
   renderPanels();
 }
 $("#addSubj").onclick=()=>{const v=$("#newSubj").value.trim();if(!v)return;S.subjects.push({id:uid(),n:v,topics:[]});$("#newSubj").value="";save();temas()};
