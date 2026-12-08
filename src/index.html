@@ -187,6 +187,7 @@ details.park{margin-top:12px}details.park summary{cursor:pointer;color:var(--mut
     <div class="row"><input id="newSubj" class="grow" placeholder="Ej.: Historia"><button class="b" id="addSubj">Añadir</button></div>
   </div>
   <div id="subjects"></div>
+  <div class="row" style="justify-content:center;margin:18px 0"><button class="b g" id="angela"></button></div>
 </section>
 
 <!-- RECORDATORIOS -->
@@ -542,6 +543,13 @@ async function addDocs(tid,r){const t=S.subjects.flatMap(s=>s.topics).find(t=>t.
   if((r.errors||[]).length)setTimeout(()=>toast("⚠️ "+r.errors.join(" · "),6000),(r.docs||[]).length?2500:0)}
 function totalMin(parts){return parts.reduce((a,p)=>a+p.m,0)}
 const mvSel=(t,s)=>S.subjects.length>1?`<select class="i" data-mv="${t.id}" title="Mover a otra carpeta" aria-label="Mover tema a otra carpeta"><option value="">📁 Mover a…</option>${S.subjects.filter(o=>o.id!==s.id).map(o=>`<option value="${o.id}">${esc(o.n)}</option>`).join("")}</select>`:"";
+const angelaTopics=()=>S.subjects.flatMap(x=>x.topics).filter(t=>t.fill);
+function angelaBtn(){$("#angela").textContent=angelaTopics().length?"Vaciar a Angela":"Rellenar a Angela"}
+function angelaClick(){
+  if(angelaTopics().length){const n=angelaTopics().length;ask("¿Vaciar a Angela?","Se borrarán los "+n+" temas de prueba.",null,()=>{S.subjects.forEach(x=>x.topics=x.topics.filter(t=>!t.fill));S.subjects=S.subjects.filter(x=>!(x.fill&&!x.topics.length));save();temas();prog();toast("Temas de Angela borrados")});return}
+  let sub=S.subjects.find(x=>x.fill);if(!sub){sub={id:uid(),n:"Angela",fill:true,topics:[]};S.subjects.push(sub)}
+  for(let i=1;i<=70;i++)sub.topics.push({id:uid(),n:"Tema "+i,docs:[],fill:true,parts:tplParts()});
+  save();temas();prog();toast("Creados 70 temas en la carpeta Angela")}
 function temas(){
   $("#subjects").innerHTML=S.subjects.map(s=>`<div class="card"><div class="subj"><div class="topic-h"><button type="button" class="fold fh" data-fsub="${s.id}" aria-expanded="${!CLOSEDF.has(s.id)}"><span>${CLOSEDF.has(s.id)?"▸":"▾"}</span> 📁 <b>${esc(s.n)}</b> <span class="tag">${plural(s.topics.length,"tema","temas")}</span></button><button class="i" data-delsubj="${s.id}">🗑</button></div></div>
    ${CLOSEDF.has(s.id)?"":s.topics.map(t=>{const dn=t.parts.filter(p=>p.d).length,tm=totalMin(t.parts),left=totalMin(t.parts.filter(p=>!p.d));
@@ -564,6 +572,7 @@ function temas(){
       <button type="button" class="b" data-addp="${t.id}">Añadir a la lista</button></details>
    </div>`}).join("")}
    <div class="row" style="margin-top:8px"><input class="grow" data-nt="${s.id}" placeholder="Nuevo tema (ej.: Tema 4)"><label class="tag"><input type="checkbox" data-tpl="${s.id}" checked> Con las partes por defecto</label><button class="b g" data-addt="${s.id}">Añadir tema</button></div></div>`).join("");
+  angelaBtn();$("#angela").onclick=angelaClick;
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{OPENT.add(b.dataset.open);temas()});
   document.querySelectorAll("[data-fold]").forEach(b=>b.onclick=()=>{OPENT.delete(b.dataset.fold);COLLAPSE=true;temas()});
   document.querySelectorAll("[data-fsub]").forEach(b=>b.onclick=()=>{const k=b.dataset.fsub;CLOSEDF.has(k)?CLOSEDF.delete(k):CLOSEDF.add(k);temas()});

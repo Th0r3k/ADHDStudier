@@ -13,4 +13,12 @@ setTimeout(()=>{
   q('[data-open="t1"]').click();if(!q('[data-tn="t1"]'))errs.push("no abre");
   q('[data-fold="t1"]').click();if(q('[data-tn="t1"]'))errs.push("no pliega");
   q('[data-fsub="b"]').click();if(q('[data-tbox="t1"]'))errs.push("carpeta no pliega");
+  const ab=q("#angela");if(ab.textContent!=="Rellenar a Angela")errs.push("botón inicial");
+  ab.click();if(w.eval("S.subjects.flatMap(x=>x.topics).filter(t=>t.fill).length")!==70)errs.push("no creó 70");
+  if(q("#angela").textContent!=="Vaciar a Angela")errs.push("no cambió a vaciar");
+  if(w.eval("S.subjects.find(x=>x.fill).topics[69].n")!=="Tema 70"||w.eval("S.subjects.find(x=>x.fill).topics[0].parts.length")!==7)errs.push("temas mal");
+  q("#angela").click();q("#dlgYes").click();
+  if(w.eval("S.subjects.flatMap(x=>x.topics).filter(t=>t.fill).length")!==0)errs.push("no vació");
+  if(w.eval("S.subjects.some(x=>x.fill)"))errs.push("carpeta Angela sigue");
+  if(q("#angela").textContent!=="Rellenar a Angela")errs.push("no volvió a rellenar");
   console.log("plegar errores:",errs);process.exit(errs.length?1:0)},300);
