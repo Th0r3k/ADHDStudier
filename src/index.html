@@ -152,6 +152,10 @@ details.park{margin-top:12px}details.park summary{cursor:pointer;color:var(--mut
       <div class="rowcard empty"><span class="rc-main"><b>Vacío</b><small>Sin asignar todavía</small></span><span class="pillk">—</span></div>
     </div>
   </div>
+</section>
+
+<!-- TEMAS -->
+<section id="v-temas" hidden>
   <div class="card" id="breakCard" style="display:none"></div>
   <div class="card" id="timerCard" style="display:none">
     <div class="timer">
@@ -179,10 +183,6 @@ details.park{margin-top:12px}details.park summary{cursor:pointer;color:var(--mut
       <div id="parkList"></div>
     </details>
   </div>
-</section>
-
-<!-- TEMAS -->
-<section id="v-temas" hidden>
   <div class="card">
     <h2>Nueva asignatura</h2>
     <div class="row"><input id="newSubj" class="grow" placeholder="Ej.: Historia"><button class="b" id="addSubj">Añadir</button></div>
@@ -416,7 +416,7 @@ function begin(phase,mins,label,sub,pid){A={pid:pid||null,label,sub,phase,t0:Mat
 const partMins=p=>Math.min(Math.max(5,p.m-Math.floor(p.sp)),S.set.focus);
 function startPart(pid){
   const x=find(pid);if(!x)return;
-  begin("focus",partMins(x.p),x.p.n,x.s.n+" · "+x.t.n,pid);go("foco");chime();toast("🚀 ¡A por ello! Solo esto, nada más.")}
+  begin("focus",partMins(x.p),x.p.n,x.s.n+" · "+x.t.n,pid);go("temas");chime();toast("🚀 ¡A por ello! Solo esto, nada más.")}
 function nextAfter(pid){const x=find(pid);const p=x&&x.t.parts.find(p=>!p.d&&p.id!==pid);if(p)return p.id;const y=allParts().find(y=>!y.p.d&&y.p.id!==pid);return y&&y.p.id}
 function nextPart(){const a=allParts().find(x=>!x.p.d);return a&&a.p.id}
 function startNext(){const id=nextPart();if(!id){toast("¡No quedan partes! Añade más en Temas");go("temas");return}startPart(id)}
