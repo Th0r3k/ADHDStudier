@@ -99,6 +99,8 @@ svg.ring{width:230px;height:230px}
 .bar.lg{height:18px}.bar.lg>i{background:linear-gradient(90deg,var(--acc),var(--ok))}
 .chk2{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:16px;cursor:pointer}.chk2 input{width:22px;height:22px}
 #breakCard{background:linear-gradient(160deg,var(--okbg),var(--card));border-color:var(--okline)}
+.docs{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.topic.drag{outline:3px dashed var(--acc);outline-offset:3px;background:var(--soft2)}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:26px}
 .rem{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .sway{animation:sway 5s ease-in-out infinite}
@@ -543,10 +545,19 @@ const tplParts=()=>TPL.map(([n,lo,hi])=>({id:uid(),n,m:mid(lo,hi),r:[lo,hi],sp:0
 const OPEN=new Set(),DRAFT={};
 const draft=tid=>DRAFT[tid]||(DRAFT[tid]={m:20});
 const nextStep=(m,d)=>Math.min(180,Math.max(5,m+d*5));
+const docIcon=n=>{const e=(String(n).split(".").pop()||"").toLowerCase();return /^pdf$/.test(e)?"📕":/^(docx?|odt|rtf)$/.test(e)?"📘":/^(pptx?|odp)$/.test(e)?"📙":/^(xlsx?|ods|csv)$/.test(e)?"📗":/^(png|jpe?g|gif|webp|bmp|svg)$/.test(e)?"🖼️":/^(mp3|wav|m4a|ogg|flac)$/.test(e)?"🎧":/^(mp4|mkv|mov|avi|webm)$/.test(e)?"🎬":/^(txt|md)$/.test(e)?"📄":/^(zip|rar|7z)$/.test(e)?"🗜️":"📎"};
+const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
+function docsBlock(t){const d=t.docs||[],can=API&&API.pickDocs;
+  return `<div class="docs"><div class="topic-h"><b>📎 Documentos${d.length?" ("+d.length+")":""}</b>${can?`<button class="i" data-pick="${t.id}">➕ Adjuntar</button>`:""}</div>`+
+   d.map(x=>`<div class="rem"><span>${docIcon(x.name)}</span><span class="grow">${esc(x.name)} <span class="tag">${fmtSize(x.size)}</span></span><button class="i" data-opendoc="${t.id}|${x.file}">Abrir</button><button class="i" data-deldoc="${t.id}|${x.id}" title="Quitar documento">🗑</button></div>`).join("")+
+   (can?(d.length?"":`<p class="tag" style="margin:6px 0 0">Adjunta apuntes, PDFs, imágenes… o arrástralos aquí.</p>`):`<p class="tag" style="margin:6px 0 0">Adjuntar documentos está disponible en la app de Windows.</p>`)+`</div>`}
+async function addDocs(tid,r){const t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===tid);if(!t||!r)return;t.docs=(t.docs||[]).concat(r.docs||[]);save();temas();
+  if((r.docs||[]).length)toast("📎 "+(r.docs.length===1?"Documento adjuntado":r.docs.length+" documentos adjuntados"));
+  if((r.errors||[]).length)setTimeout(()=>toast("⚠️ "+r.errors.join(" · "),6000),(r.docs||[]).length?2500:0)}
 function totalMin(parts){return parts.reduce((a,p)=>a+p.m,0)}
 function temas(){
   $("#subjects").innerHTML=S.subjects.map(s=>`<div class="card"><div class="subj"><div class="topic-h"><h2>${esc(s.n)}</h2><button class="i" data-delsubj="${s.id}">🗑</button></div></div>
-   ${s.topics.map(t=>{const dn=t.parts.filter(p=>p.d).length,tm=totalMin(t.parts),left=totalMin(t.parts.filter(p=>!p.d));return `<div class="topic">
+   ${s.topics.map(t=>{const dn=t.parts.filter(p=>p.d).length,tm=totalMin(t.parts),left=totalMin(t.parts.filter(p=>!p.d));return `<div class="topic" data-tbox="${t.id}">
     <div class="topic-h"><input class="grow" style="font-weight:700;font-size:18px" data-tn="${t.id}" value="${esc(t.n)}" aria-label="Nombre del tema"><span class="tag">${dn}/${t.parts.length} partes · quedan ~${left} de ${tm} min</span><button class="i" data-dup="${t.id}" title="Duplicar este tema">📄 Duplicar</button><button class="i" data-deltopic="${t.id}" title="Borrar tema">🗑</button></div>
     <div class="bar"><i style="width:${t.parts.length?100*dn/t.parts.length:0}%"></i></div>
     ${t.parts.map(p=>`<div class="part ${p.d?"done":""} ${A&&A.pid===p.id?"cur":""}">
@@ -555,6 +566,7 @@ function temas(){
       ${p.r?`<span class="tag" title="Tiempo orientativo habitual">(${p.r[0]}-${p.r[1]} min)</span>`:""}${stepper("data-pm",p.id,p.m)}
       ${p.d?"":`<button class="i" data-play="${p.id}" title="Empezar con temporizador">▶ ⏱</button>`}
       <button class="i" data-delp="${p.id}">✖</button></div>`).join("")}
+    ${docsBlock(t)}
     <details class="addp" data-det="${t.id}" ${OPEN.has(t.id)?"open":""}><summary>➕ Añadir una parte</summary>
       <p class="tag" style="margin:8px 0 0">Elige un tipo de tarea (con su tiempo orientativo) o escribe el nombre:</p>
       <div class="chips">${TPL.map(([n,lo,hi])=>`<button type="button" class="chip" data-idea="${t.id}" data-in="${esc(n)}" data-im="${mid(lo,hi)}" title="${lo}-${hi} min">${esc(n)}</button>`).join("")}</div>
@@ -567,7 +579,16 @@ function temas(){
   document.querySelectorAll("[data-tn]").forEach(i=>i.onchange=()=>{const t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===i.dataset.tn);if(t&&i.value.trim()){t.n=i.value.trim();save()}});
   document.querySelectorAll("[data-pn]").forEach(i=>i.onchange=()=>{const x=find(i.dataset.pn);if(x&&i.value.trim()){x.p.n=i.value.trim();save()}});
   document.querySelectorAll("[data-dup]").forEach(b=>b.onclick=()=>{for(const s of S.subjects){const k=s.topics.findIndex(t=>t.id===b.dataset.dup);if(k<0)continue;const t=s.topics[k];
-    s.topics.splice(k+1,0,{id:uid(),n:t.n+" (copia)",parts:t.parts.map(p=>({id:uid(),n:p.n,m:p.m,r:p.r,sp:0,d:false}))});save();temas();toast("Tema duplicado. Cambia el nombre y lo que quieras");break}});
+    const nt={id:uid(),n:t.n+" (copia)",docs:[],parts:t.parts.map(p=>({id:uid(),n:p.n,m:p.m,r:p.r,sp:0,d:false}))};s.topics.splice(k+1,0,nt);save();temas();toast("Tema duplicado. Cambia el nombre y lo que quieras");
+      if((t.docs||[]).length&&API&&API.cloneDocs)API.cloneDocs(t.id,nt.id,t.docs.map(d=>d.file)).then(nd=>{nt.docs=nd;save();temas()});break}});
+  document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=async()=>addDocs(b.dataset.pick,await API.pickDocs(b.dataset.pick)));
+  document.querySelectorAll("[data-opendoc]").forEach(b=>b.onclick=async()=>{const [tid,file]=b.dataset.opendoc.split("|");const r=await API.openDoc(tid,file);if(r==="carpeta")toast("Por seguridad, los programas no se abren desde aquí: te he mostrado el archivo en su carpeta.",6000);else if(r)toast("No se pudo abrir: "+r,5000)});
+  document.querySelectorAll("[data-deldoc]").forEach(b=>b.onclick=()=>{const [tid,id]=b.dataset.deldoc.split("|"),t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===tid),d=t.docs.find(x=>x.id===id);
+    ask("¿Quitar este documento?","«"+d.name+"» se borrará de la app (tu archivo original no se toca).","Sí, quitar",async()=>{await API.removeDoc(tid,d.file);t.docs=t.docs.filter(x=>x.id!==id);save();temas()})});
+  document.querySelectorAll("[data-tbox]").forEach(box=>{if(!(API&&API.addDocs))return;
+    box.ondragover=e=>{if([...(e.dataTransfer&&e.dataTransfer.types||[])].includes("Files")){e.preventDefault();box.classList.add("drag")}};
+    box.ondragleave=e=>{if(!box.contains(e.relatedTarget))box.classList.remove("drag")};
+    box.ondrop=async e=>{e.preventDefault();box.classList.remove("drag");if(e.dataTransfer.files.length)addDocs(box.dataset.tbox,await API.addDocs(box.dataset.tbox,e.dataTransfer.files))}});
   document.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const x=find(b.dataset.pm);x.p.m=nextStep(x.p.m,+b.dataset.d);save();temas()});
   document.querySelectorAll("[data-det]").forEach(d=>d.ontoggle=()=>{d.open?OPEN.add(d.dataset.det):OPEN.delete(d.dataset.det)});
   const setDraft=(tid,m)=>{draft(tid).m=m;const det=document.querySelector(`[data-det="${tid}"]`);det.querySelector(".stp b").textContent=fmtM(m);det.querySelectorAll(`[data-dt]`).forEach(c=>c.classList.toggle("on",+c.dataset.v===m))};
@@ -576,8 +597,8 @@ function temas(){
   document.querySelectorAll("[data-idea]").forEach(b=>b.onclick=()=>{document.querySelector(`[data-apn="${b.dataset.idea}"]`).value=b.dataset.in;document.querySelector(`[data-apn="${b.dataset.idea}"]`).focus();setDraft(b.dataset.idea,+b.dataset.im)});
   document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>startPart(b.dataset.play));
   document.querySelectorAll("[data-delp]").forEach(b=>b.onclick=()=>{const x=find(b.dataset.delp);ask("¿Borrar esta parte?","«"+x.p.n+"»",null,()=>{x.t.parts=x.t.parts.filter(p=>p.id!==b.dataset.delp);save();temas()})});
-  document.querySelectorAll("[data-deltopic]").forEach(b=>b.onclick=()=>{const t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===b.dataset.deltopic);ask("¿Borrar el tema «"+t.n+"»?","Se borrarán también sus "+plural(t.parts.length,"parte","partes")+".",null,()=>{S.subjects.forEach(s=>s.topics=s.topics.filter(x=>x.id!==t.id));save();temas()})});
-  document.querySelectorAll("[data-delsubj]").forEach(b=>b.onclick=()=>{const s=S.subjects.find(s=>s.id===b.dataset.delsubj),np=s.topics.reduce((a,t)=>a+t.parts.length,0);ask("¿Borrar la asignatura «"+s.n+"»?","Se borrarán sus "+plural(s.topics.length,"tema","temas")+" y "+plural(np,"parte","partes")+".",null,()=>{S.subjects=S.subjects.filter(x=>x.id!==s.id);save();temas()})});
+  document.querySelectorAll("[data-deltopic]").forEach(b=>b.onclick=()=>{const t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===b.dataset.deltopic);ask("¿Borrar el tema «"+t.n+"»?","Se borrarán también sus "+plural(t.parts.length,"parte","partes")+((t.docs||[]).length?" y "+plural(t.docs.length,"documento adjunto","documentos adjuntos"):"")+".",null,()=>{S.subjects.forEach(s=>s.topics=s.topics.filter(x=>x.id!==t.id));if(API&&API.purgeDocs)API.purgeDocs([t.id]);save();temas()})});
+  document.querySelectorAll("[data-delsubj]").forEach(b=>b.onclick=()=>{const s=S.subjects.find(s=>s.id===b.dataset.delsubj),np=s.topics.reduce((a,t)=>a+t.parts.length,0),nd=s.topics.reduce((a,t)=>a+(t.docs||[]).length,0);ask("¿Borrar la asignatura «"+s.n+"»?","Se borrarán sus "+plural(s.topics.length,"tema","temas")+" y "+plural(np,"parte","partes")+(nd?" y "+plural(nd,"documento adjunto","documentos adjuntos"):"")+".",null,()=>{S.subjects=S.subjects.filter(x=>x.id!==s.id);if(API&&API.purgeDocs)API.purgeDocs(s.topics.map(t=>t.id));save();temas()})});
   const addPart=tid=>{const t=S.subjects.flatMap(s=>s.topics).find(t=>t.id===tid),i=document.querySelector(`[data-apn="${tid}"]`),n=i.value.trim();if(!n){toast("Escribe el nombre de la parte");i.focus();return}
     t.parts.push({id:uid(),n,m:draft(tid).m,sp:0,d:false});OPEN.add(tid);save();temas();document.querySelector(`[data-apn="${tid}"]`).focus()};
   document.querySelectorAll("[data-addp]").forEach(b=>b.onclick=()=>addPart(b.dataset.addp));

@@ -1,6 +1,7 @@
-const { app, BrowserWindow, ipcMain, Notification, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, Notification, shell, dialog } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const fs = require("fs");
+const crypto = require("crypto");
 const path = require("path");
 
 const file = () => path.join(app.getPath("userData"), "datos.json");
@@ -83,6 +84,69 @@ ipcMain.handle("backups-restore", (_e, name) => {
 });
 ipcMain.handle("backups-open", () => { fs.mkdirSync(dirCopias(), { recursive: true }); return shell.openPath(dirCopias()); });
 ipcMain.on("notify", (_e, t, b) => { if (Notification.isSupported()) new Notification({ title: String(t), body: String(b) }).show(); });
+// --- Documentos adjuntos a cada tema ---------------------------------------------
+// Se copian a la carpeta de datos de la app (docs/<id del tema>/), así siguen ahí aunque muevas o borres el original.
+const dirDocs = () => path.join(app.getPath("userData"), "docs");
+const MAX_DOC = 100 * 1024 * 1024; // 100 MB por archivo
+const idOk = (s) => /^[a-z0-9]{1,40}$/i.test(String(s));
+const limpia = (n) => (String(n).replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").slice(0, 120) || "documento");
+const PELIGROSOS = /\.(exe|bat|cmd|com|msi|ps1|vbs|vbe|js|jse|jar|scr|lnk|reg|hta|cpl|wsf)$/i;
+function rutaDoc(topicId, file) {
+  if (!idOk(topicId) || !/^[a-z0-9]{1,12}-[^\\/]+$/i.test(String(file))) return null;
+  const base = path.join(dirDocs(), String(topicId));
+  const p = path.join(base, String(file));
+  return p.startsWith(base + path.sep) ? p : null;
+}
+function copiarDoc(origen, topicId) {
+  const nombre = path.basename(String(origen));
+  const st = fs.statSync(origen);
+  if (!st.isFile()) return { error: "«" + nombre + "» no es un archivo" };
+  if (st.size > MAX_DOC) return { error: "«" + nombre + "» pesa más de 100 MB" };
+  const id = crypto.randomBytes(4).toString("hex");
+  const file = id + "-" + limpia(nombre);
+  const dir = path.join(dirDocs(), String(topicId));
+  fs.mkdirSync(dir, { recursive: true });
+  fs.copyFileSync(origen, path.join(dir, file));
+  return { doc: { id, name: nombre, size: st.size, file, added: Date.now() } };
+}
+function copiarVarios(topicId, rutas) {
+  const docs = [], errors = [];
+  if (!idOk(topicId)) return { docs, errors: ["Tema no válido"] };
+  for (const r of rutas || []) {
+    try { const x = copiarDoc(r, topicId); x.doc ? docs.push(x.doc) : errors.push(x.error); }
+    catch { errors.push("No se pudo copiar «" + path.basename(String(r)) + "»"); }
+  }
+  return { docs, errors };
+}
+ipcMain.handle("docs-pick", async (_e, topicId) => {
+  const r = await dialog.showOpenDialog(win, { title: "Adjuntar documentos", properties: ["openFile", "multiSelections"] });
+  if (r.canceled) return { docs: [], errors: [] };
+  return copiarVarios(topicId, r.filePaths);
+});
+ipcMain.handle("docs-add-paths", (_e, topicId, rutas) => copiarVarios(topicId, Array.isArray(rutas) ? rutas : []));
+ipcMain.handle("docs-open", async (_e, topicId, file) => {
+  const p = rutaDoc(topicId, file);
+  if (!p || !fs.existsSync(p)) return "No se encuentra el archivo";
+  if (PELIGROSOS.test(p)) { shell.showItemInFolder(p); return "carpeta"; } // programas: nunca se ejecutan desde la app
+  return (await shell.openPath(p)) || "";
+});
+ipcMain.handle("docs-remove", (_e, topicId, file) => {
+  const p = rutaDoc(topicId, file);
+  try { if (p) fs.unlinkSync(p); return true; } catch { return false; }
+});
+ipcMain.handle("docs-clone", (_e, desde, hacia, files) => {
+  const docs = [];
+  if (!idOk(desde) || !idOk(hacia)) return docs;
+  for (const f of files || []) {
+    const p = rutaDoc(desde, f); if (!p) continue;
+    try { const x = copiarDoc(p, hacia); if (x.doc) { x.doc.name = String(f).replace(/^[a-z0-9]+-/i, ""); docs.push(x.doc); } } catch {}
+  }
+  return docs;
+});
+ipcMain.handle("docs-purge", (_e, ids) => {
+  for (const id of Array.isArray(ids) ? ids : []) if (idOk(id)) { try { fs.rmSync(path.join(dirDocs(), id), { recursive: true, force: true }); } catch {} }
+  return true;
+});
 // Una alarma trae la ventana al frente, la hace parpadear en la barra de tareas y muestra aviso de Windows
 ipcMain.on("attention", (_e, title) => {
   if (!win) return;
