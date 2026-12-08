@@ -53,6 +53,10 @@ setTimeout(async()=>{
  q('[data-th="dark"]').click();if(D.documentElement.dataset.theme!=="dark")errs.push("tema oscuro");
  q('[data-th="light"]').click();if(D.documentElement.dataset.theme!=="light")errs.push("tema claro");
  q('[data-th="auto"]').click();console.log("tema auto:",D.documentElement.dataset.theme,E("S.set.theme"));
+ const cssTxt=D.querySelector("style").textContent;const cyc=[...cssTxt.matchAll(/(--[a-z0-9]+):var\(\1\)/g)];console.log("variables CSS circulares:",cyc.length);if(cyc.length)errs.push("variables circulares");
+ q('[data-pal="lavanda"]').click();console.log("paleta:",D.documentElement.dataset.pal,E("S.set.pal"));if(D.documentElement.dataset.pal!=="lavanda"||E("S.set.pal")!=="lavanda")errs.push("paleta");
+ q("#palBtn").click();console.log("paleta siguiente:",D.documentElement.dataset.pal);if(D.documentElement.dataset.pal!=="bosque")errs.push("paleta siguiente");
+ q('[data-pal="azul"]').click();
  q('[data-v="foco"]').click();
  // borrar todo -> random oculto
  const n0=qa("[data-delsubj]").length;q("[data-delsubj]").click();
