@@ -12,6 +12,7 @@ setTimeout(async()=>{
  q(`[data-dt="${tid}"][data-v="45"]`).click();console.log("draft label:",q(".addp .stp b").textContent);
  q(`[data-apn="${tid}"]`).value="Leer apartado 9";q(`[data-addp="${tid}"]`).click();
  console.log("added:",qa("[data-pn]").some(i=>i.value==="Leer apartado 9"),"open kept:",q(`[data-det="${tid}"]`).open);
+ {q("#newSubj").value="Carpeta B";q("#addSubj").click();const sel=q(`[data-mv="${tid}"]`);if(!sel)errs.push("mover: sin selector");else{sel.value=[...sel.options].find(o=>o.text==="Carpeta B").value;sel.dispatchEvent(new w.Event("change"));if(w.eval(`S.subjects.find(x=>x.n==="Carpeta B").topics.some(t=>t.id==="${tid}")`)!==true)errs.push("mover: no se movió");const back=q(`[data-mv="${tid}"]`);back.value=[...back.options].find(o=>o.text==="Historia").value;back.dispatchEvent(new w.Event("change"));if(w.eval(`S.subjects.find(x=>x.n==="Carpeta B").topics.length`)!==0)errs.push("mover: no volvió")}}
  q(`[data-dup="${tid}"]`).click();console.log("topics now:",qa("[data-tn]").map(i=>i.value));
  q('[data-sk="focus"] [data-sd="1"]').click();console.log("focus:",q('[data-sk="focus"] b').textContent);
  const sid=q("[data-addt]").dataset.addt;q(`[data-nt="${sid}"]`).value="Tema nuevo";q(`[data-addt="${sid}"]`).click();
