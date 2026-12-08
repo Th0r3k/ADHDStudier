@@ -138,7 +138,7 @@ details.park{margin-top:12px}details.park summary{cursor:pointer;color:var(--mut
 <main>
 <!-- FOCO -->
 <section id="v-foco">
-  <div class="card hide-focus"><div class="row" style="flex-wrap:nowrap;align-items:center"><div id="sunMini" style="width:64px;flex:0 0 64px;cursor:pointer" title="Tu girasol"></div><div class="grow" id="todayInfo"></div></div></div>
+  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center"><div id="sunMini" style="width:64px;flex:0 0 64px;cursor:pointer" title="Tu girasol"></div><div class="grow" id="todayInfo"></div></div></div>
   <div class="panels" id="panels">
     <div class="panel">
       <h3 class="ph">Estudiar</h3>
@@ -479,11 +479,13 @@ function draw(){
   $("#arc").style.stroke=A&&A.phase==="break"?"var(--ok)":"var(--acc)"}
 const MSG0=["¡Empieza y verás cómo se llena la barra!","Un paso pequeño y ya estás en marcha.","Cada minuto cuenta. ¡Vamos!"];
 function renderToday(){
+  const tl=S.subjects.flatMap(x=>x.topics),nT=tl.length,names=tl.map(x=>x.n);
   const t=today(),live=A&&A.phase==="focus"&&!A.paused?(A.total-leftNow())/60:0,min=Math.floor(t.min+live),g=S.set.goal,pct=Math.min(100,Math.round(100*(t.min+live)/g)),s=streak();
   const msg=pct>=100?"¡Objetivo de hoy cumplido! Lo que hagas ahora es un extra 🌟":pct>=75?"¡Casi lo tienes! Un último empujón 💪":pct>=50?"¡Ya has pasado la mitad de hoy! 🔥":pct>=25?"¡Muy buen comienzo, sigue así! ✨":MSG0[Math.floor(new Date().getMinutes()/20)%3];
   $("#todayInfo").innerHTML=`<div class="topic-h"><h2 style="margin:0;font-size:19px">Hoy</h2><span class="tag">🔥 ${s} ${s===1?"día":"días"} seguidos</span></div>
   <div class="bar lg" style="margin:8px 0"><i style="width:${pct}%"></i></div>
-  <div class="tag">⏱ <b>${min}</b> de ${g} min · ✅ <b>${t.parts}</b> ${t.parts===1?"parte":"partes"}</div>`}
+  <div class="tag">⏱ <b>${min}</b> de ${g} min · ✅ <b>${t.parts}</b> ${t.parts===1?"parte":"partes"}</div>
+  <div class="tag" style="margin-top:6px">📚 <b>${nT}</b> ${nT===1?"tema creado":"temas creados"}${nT?": "+names.slice(0,4).map(esc).join(" · ")+(nT>4?" …":""):""}</div>`}
 const CIERRE=["Hoy has hecho un trabajo estupendo. Tu yo de mañana te lo agradece.","Cada sesión suma, y hoy has sumado un montón.","Has demostrado que puedes. ¡Descansa con la conciencia tranquila!","Constancia, paso a paso: así se construyen los buenos resultados."];
 function summary(){
   const t=today(),box=$("#introBox"),pct=Math.min(100,Math.round(100*t.min/S.set.goal));
