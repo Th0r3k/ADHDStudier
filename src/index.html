@@ -130,7 +130,7 @@ details.park{margin-top:12px}details.park summary{cursor:pointer;color:var(--mut
     <button data-v="temas">📚 Temas</button>
     <button data-v="sun">🌻 Girasol</button>
     <button data-v="prog">🏆 Progreso</button>
-    <button data-v="aj">⚙️ Alarmas</button>
+    <button data-v="aj">⚙️ Preferencias</button>
   </nav>
   <div class="stats"><span>⭐ <b id="xp">0</b></span><span>Nivel <b id="lvl">1</b></span><span>🔥 <b id="streak">1</b></span></div>
 </header>
@@ -396,7 +396,9 @@ const fmt=s=>{s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,"0")+":
 const leftNow=()=>A?(A.paused?A.leftP:Math.max(0,Math.ceil((A.endAt-Date.now())/1000))):0;
 function begin(phase,mins,label,sub,pid){A={pid:pid||null,label,sub,phase,t0:Math.round(mins*60),total:Math.round(mins*60),endAt:Date.now()+mins*60000,paused:false,leftP:0,fired:{},lastCheck:Date.now()};ui()}
 const partMins=p=>Math.min(Math.max(5,p.m-Math.floor(p.sp)),S.set.focus);
+const TIMERS=false; // temporizador/descansos desactivados por ahora
 function startPart(pid){
+  if(!TIMERS)return;
   const x=find(pid);if(!x)return;
   begin("focus",partMins(x.p),x.p.n,x.s.n+" · "+x.t.n,pid);go("temas");chime();toast("🚀 ¡A por ello! Solo esto, nada más.")}
 function nextAfter(pid){const x=find(pid);const p=x&&x.t.parts.find(p=>!p.d&&p.id!==pid);if(p)return p.id;const y=allParts().find(y=>!y.p.d&&y.p.id!==pid);return y&&y.p.id}
@@ -547,7 +549,7 @@ function temas(){
       <input type="checkbox" data-chk="${p.id}" ${p.d?"checked":""}>
       <input class="n pn" data-pn="${p.id}" value="${esc(p.n)}" aria-label="Nombre de la parte">${p.sp>=1?`<span class="tag">(${Math.round(p.sp)} min usados)</span>`:""}
       ${p.r?`<span class="tag" title="Tiempo orientativo habitual">(${p.r[0]}-${p.r[1]} min)</span>`:""}${stepper("data-pm",p.id,p.m)}
-      ${p.d?"":`<button class="i" data-play="${p.id}" title="Empezar con temporizador">▶ ⏱</button>`}
+      ${TIMERS&&!p.d?`<button class="i" data-play="${p.id}" title="Empezar con temporizador">▶ ⏱</button>`:""}
       <button class="i" data-delp="${p.id}">✖</button></div>`).join("")}
     ${docsBlock(t)}
     <details class="addp" data-det="${t.id}" ${OPEN.has(t.id)?"open":""}><summary>➕ Añadir una parte</summary>
@@ -631,7 +633,7 @@ if(API&&API.onUpdate)API.onUpdate(s=>{
   else if(s.tipo==="instalando"){$("#updT").textContent="✅ Instalando y reiniciando…";$("#updS").textContent="La app se abrirá sola."}
   else{$("#updT").textContent="No se pudo actualizar";$("#updS").textContent="Se volverá a intentar en un rato.";btn("Vale",()=>{box.style.display="none"},"g")}});
 applyTheme();checkSun();head();ui();temas();pk();
-if(S.set.intro&&pendingTopics().length)setTimeout(()=>{if(!A)intro()},700);
+if(TIMERS&&S.set.intro&&pendingTopics().length)setTimeout(()=>{if(!A)intro()},700);
 </script>
 </body>
 </html>

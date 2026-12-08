@@ -19,7 +19,8 @@ const ok = (c, m) => { console.log(c ? "OK  " : "FAIL", m); if (!c) fails++; };
 (async () => {
   // --- copias de seguridad ---
   ok(load() === null, "load vacío");
-  save({ subjects: [], v: 1 }); save({ subjects: [], v: 2 }); save({ subjects: [], v: 2 }); save({ subjects: [], v: 3 });
+  const sl = (ms) => new Promise((r) => setTimeout(r, ms));
+  save({ subjects: [], v: 1 }); await sl(15); save({ subjects: [], v: 2 }); await sl(15); save({ subjects: [], v: 2 }); await sl(15); save({ subjects: [], v: 3 });
   const l = await h["backups-list"]();
   ok(l.filter((x) => x.kind === "cambio").length === 2, "copias sin duplicar iguales");
   save("basura"); ok(JSON.parse(load()).v === 3, "datos raros no sobrescriben");
